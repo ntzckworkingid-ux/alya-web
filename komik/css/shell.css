@@ -1,0 +1,41 @@
+/* Komik — kerangka navigasi per ukuran layar (mengikuti desain referensi).
+   Hanya aktif saat halaman Komik terbuka; halaman lain tetap memakai navigasi bawaan.
+   HP <600: bar bawah · Tablet 600-899: rail ikon kiri · Laptop 900-1199: bar atas · Desktop >=1200: sidebar kiri. */
+#app:has(.wa-panel:not([hidden]) .komik) .wa-panel{overflow-x:hidden}
+#app:has(.wa-panel:not([hidden]) .komik) .wa-nav-label{color:var(--ink)}
+#app:has(.wa-panel:not([hidden]) .komik) .wa-nav-item.active .wa-nav-label{color:var(--tag)}
+#app:has(.wa-panel:not([hidden]) .komik) .wa-nav-item.active .wa-nav-pill{background:var(--tag-bg)}
+
+/* Tablet: rail ikon */
+@media(min-width:600px) and (max-width:899px){
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-nav{top:12px;bottom:12px;left:10px;right:auto;width:72px;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:min-content;align-content:center;gap:6px;padding:12px 4px;border-radius:22px}
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-nav-item{gap:3px;padding:5px 0}
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-nav-pill{width:46px;height:34px}
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-nav-label{font-size:10px;white-space:normal;text-align:center}
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-panel{inset:0 0 0 94px;padding:22px 22px 30px}
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-panel .wa-page-head{display:none}
+}
+
+/* Laptop: bar atas */
+@media(min-width:900px) and (max-width:1199px){
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-nav{top:12px;bottom:auto;left:16px;right:16px;width:auto;height:64px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:2px;padding:6px 14px;border-radius:20px}
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-nav::before{content:"Alya\A Community";white-space:pre;display:flex;align-items:center;min-height:38px;margin-right:auto;padding-left:46px;font:700 14px/1.15 "Bricolage Grotesque",sans-serif;color:var(--ink);background:url(/icons/favicon-48.png) no-repeat left center/36px 36px}
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-nav-item{flex:0 0 auto;min-width:64px;gap:1px;padding:3px 8px}
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-nav-pill{width:46px;height:28px}
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-nav-label{font-size:10px}
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-panel{inset:88px 0 0 0;padding:14px clamp(24px,calc(var(--vw,1vw)*4),56px) 32px}
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-panel .wa-page-head{display:none}
+}
+
+/* Desktop: sidebar */
+@media(min-width:1200px){
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-nav{top:14px;bottom:14px;left:14px;right:auto;width:224px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;padding:18px 12px;border-radius:26px}
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-nav::before{content:"Alya\A Community";white-space:pre;display:flex;align-items:center;min-height:40px;margin:2px 6px 18px;padding-left:50px;font:700 16px/1.15 "Bricolage Grotesque",sans-serif;color:var(--ink);background:url(/icons/favicon-48.png) no-repeat left center/38px 38px}
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-nav-item{flex-direction:row;justify-content:flex-start;gap:12px;width:100%;padding:10px 12px;border-radius:14px}
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-nav-item.active{background:var(--tag-bg)}
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-nav-pill{width:24px;height:24px;border-radius:0;background:none!important;box-shadow:none!important}
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-nav-icon,#app:has(.wa-panel:not([hidden]) .komik) .wa-nav-icon svg{width:22px;height:22px}
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-nav-label{font-size:14px;font-weight:600;white-space:nowrap}
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-panel{inset:0 0 0 256px;padding:30px clamp(28px,calc(var(--vw,1vw)*3.5),64px) 36px}
+  #app:has(.wa-panel:not([hidden]) .komik) .wa-panel .wa-page-head{display:none}
+}

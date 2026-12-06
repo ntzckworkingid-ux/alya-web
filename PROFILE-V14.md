@@ -1,0 +1,1 @@
+V14: fullscreen profile effect behind all profile content; banner 180px mobile, 210px desktop. Existing profile data and Firestore rules unchanged. Video is screen blended, not alpha-transparent.

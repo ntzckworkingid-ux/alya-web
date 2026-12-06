@@ -1,0 +1,155 @@
+/* Tampilan tab Anime (daftar baris, tab teks, pilihan genre, halaman genre).
+   Dimuat setelah globals.css dan trending/foryou.css. Hanya memakai token tema Alya (--ink, --soft, --chip, --line, --tag, --tag-bg)
+   jadi ikut mode terang dan gelap. Tanpa gradasi pelangi, tanpa bayangan berlapis. */
+
+/* ---------- tab kategori: teks dengan garis bawah, bukan kotak berikon ---------- */
+.aw-tabs{gap:22px;margin:0 -20px 4px;padding:0 20px;border-bottom:1px solid var(--line);align-items:flex-end}
+.aw-tab{flex:0 0 auto;min-width:0;flex-direction:row;padding:10px 0 11px;border-radius:0;background:none;box-shadow:none;
+  color:var(--soft);font:600 15px "Bricolage Grotesque",sans-serif;position:relative;transition:color .2s}
+.aw-tab svg{display:none}
+.aw-tab:active{transform:none}
+.aw-tab.on{background:none;box-shadow:none;color:var(--ink)}
+.aw-tab.on span,.aw-tab.on svg{color:inherit}
+.aw-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--tag)}
+@media(min-width:900px){.aw-tab{flex:0 0 auto}}
+
+/* ---------- bilah genre: satu tombol, daftar lengkap di sheet ---------- */
+.ag-bar{display:flex;align-items:center;gap:10px;margin:14px 0 6px}
+.ag-bar[hidden]{display:none}
+.ag-open{display:inline-flex;align-items:center;gap:8px;padding:9px 14px 9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--chip);color:var(--ink);font:600 14px "Bricolage Grotesque",sans-serif;cursor:pointer}
+.ag-open svg{color:var(--soft)}
+.ag-open.on{border-color:var(--tag);background:var(--tag-bg);color:var(--tag)}
+.ag-open.on svg{color:inherit}
+.ag-clear{border:0;background:none;color:var(--soft);font:600 13.5px Nunito,sans-serif;padding:8px 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.ag-open:focus-visible,.ag-clear:focus-visible,.ag-tile:focus-visible,.ar-row:focus-visible{outline:3px solid var(--lil);outline-offset:3px}
+
+.ag-sheet{padding:4px 2px 8px}
+.ag-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:2px 36px 14px 0}
+.ag-head h2{margin:0;font:700 24px/1.1 "Bricolage Grotesque",sans-serif;color:var(--ink)}
+.ag-head span{color:var(--soft);font:600 13.5px Nunito,sans-serif}
+.ag-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:min(calc(var(--dvh,1vh)*62),560px);overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 6px}
+.ag-tile{min-height:50px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--chip);color:var(--ink);text-align:left;font:600 15px "Bricolage Grotesque",sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
+.ag-tile:active{background:var(--line)}
+.ag-tile.on{background:var(--tag);border-color:var(--tag);color:#fff}
+
+/* ---------- kepala halaman genre ---------- */
+.ag-hero{margin:14px 0 4px;padding:2px 0 14px 14px;border-left:4px solid var(--tag)}
+.ag-hero[hidden]{display:none}
+.ag-hero h2{margin:0;font:700 clamp(30px,calc(var(--vw,1vw)*8),40px)/1.05 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;color:var(--ink)}
+.ag-hero p{margin:6px 0 0;max-width:34ch;color:var(--soft);font:500 15px/1.45 Nunito,sans-serif}
+.aw-results.has-genre .aw-sech{display:none}
+
+/* ---------- daftar baris ---------- */
+.anime-grid.ar-list{display:flex;flex-direction:column;gap:0;margin-top:6px;grid-template-columns:none}
+.ar-row{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:start;width:100%;padding:14px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.ar-row:last-child{border-bottom:0}
+.ar-row .anime-poster img,.ar-row .anime-poster .anime-placeholder{border-radius:10px;aspect-ratio:2/3;height:auto}
+.ar-row:active .anime-poster{opacity:.85}
+.ar-body{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ar-tags{display:flex;flex-wrap:wrap;gap:12px;font:700 12.5px Nunito,sans-serif;color:var(--soft)}
+.ar-tag{display:inline-flex;align-items:center;gap:6px}
+.ar-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--soft)}
+.ar-tag.on{color:#1f9d6b}.ar-tag.on::before{background:#1f9d6b}
+.ar-tag.upd{color:var(--tag)}.ar-tag.upd::before{background:var(--tag)}
+.ar-title{font:600 17px/1.25 "Bricolage Grotesque",sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ar-genres{display:flex;flex-wrap:wrap;gap:6px}
+.ar-genres[hidden]{display:none}
+.ar-genres .anime-genre{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:600 12px/1.4 Nunito,sans-serif;white-space:nowrap}
+.ar-genres .anime-genre:nth-child(n+4){display:none}
+.ar-meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;font:600 13.5px Nunito,sans-serif;color:var(--ink);min-height:1.3em}
+.ar-score{display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.ar-score svg{color:#e0a100;fill:#e0a100}
+.ar-studio{color:var(--soft);font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.ar-syn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:400 13.5px/1.5 Nunito,sans-serif;color:var(--soft);min-height:1.5em}
+/* menunggu data: dua garis abu-abu, hilang begitu data masuk */
+.ar-row:not(.done) .ar-meta:empty,.ar-row:not(.done) .ar-syn:empty{border-radius:6px;background:var(--chip)}
+.ar-row:not(.done) .ar-meta:empty{width:56%;height:14px}
+.ar-row:not(.done) .ar-syn:empty{width:100%;height:30px}
+@media(min-width:900px){.anime-grid.ar-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}.ar-row:nth-last-child(2):nth-child(odd){border-bottom:0}}
+
+/* ---------- label status di kartu poster: rata, tanpa gradasi ---------- */
+.anime-tag{box-shadow:none;backdrop-filter:none;border-radius:6px;padding:2px 7px;font:700 10.5px/1.5 Nunito,sans-serif;letter-spacing:0;background:rgba(24,18,38,.78)}
+.anime-tag.on{background:#1f9d6b}
+.anime-tag.fin,.anime-tag.typ{background:rgba(24,18,38,.78)}
+.anime-tag.upd{background:#6d3df0}
+
+/* ---------- Trending: peringkat sebagai angka, tanpa medali emas-perak-perunggu ---------- */
+.tr-bar{background:var(--tag)}
+.tr-rank,.tr-rank.r1,.tr-rank.r2,.tr-rank.r3,.tr-rank.rn{width:34px;height:34px;border-radius:10px;font:700 17px "Bricolage Grotesque",sans-serif;box-shadow:none;background:var(--ink);color:var(--bg)}
+.tr-big{display:none}
+.tr-card{background:var(--chip)}
+.tr-kicker{text-transform:none;letter-spacing:0;font:600 13px Nunito,sans-serif}
+
+/* ---------- Jadwal: hari terpilih rata ---------- */
+.aw-days{background:none;box-shadow:none;padding:0;gap:4px}
+.aw-day{border-radius:12px;background:none}
+.aw-day.on{background:var(--tag);box-shadow:none}
+.aw-sch-card{box-shadow:none;border:1px solid var(--line);border-radius:14px}
+
+@media(prefers-reduced-motion:reduce){.ag-tile,.aw-tab{transition:none}}
+body.dark .ag-tile.on{color:#1b142c}
+
+/* =====================================================================
+   Detail anime: poster di tengah, skor di pojok poster, keterangan satu baris,
+   sinopsis dalam kartu, episode sebagai daftar (atau kisi nomor). Awalan kelas: ad-
+   ===================================================================== */
+.aw-detail .aw-hero{height:560px;opacity:.42;top:-80px}
+body.dark .aw-detail .aw-hero{opacity:.34}
+.ad-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}
+.ad-back{display:grid;place-items:center;width:44px;height:44px;margin-left:-8px;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}
+.ad-back:active{background:var(--chip)}
+.ad-save{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border:0;border-radius:999px;background:var(--glass-pop);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:600 15px "Bricolage Grotesque",sans-serif;cursor:pointer}
+.ad-save.on{background:var(--tag-bg);box-shadow:inset 0 0 0 1.5px var(--tag);color:var(--tag)}
+.ad-save.on svg{fill:currentColor}
+.ad-save:disabled{opacity:.6}
+
+.ad-head{display:flex;flex-direction:column;align-items:center;gap:12px;margin:4px 0 0;text-align:center}
+.ad-cover{position:relative;width:min(calc(var(--vw,1vw)*58),250px)}
+.ad-cover .anime-poster{width:100%}
+.ad-cover .anime-poster img,.ad-cover .anime-placeholder{width:100%;aspect-ratio:2/3;height:auto;border-radius:18px;box-shadow:0 18px 40px -22px var(--shadow)}
+.ad-score{position:absolute;left:10px;top:10px;display:inline-flex;align-items:center;gap:5px;padding:4px 11px 4px 8px;border-radius:999px;background:rgba(18,12,30,.8);color:#fff;font:700 14px "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums}
+.ad-score[hidden]{display:none}
+.ad-score svg{color:#f2b01e}
+.ad-title{margin:6px 0 0;max-width:22ch;font:700 clamp(22px,calc(var(--vw,1vw)*6.4),30px)/1.2 "Bricolage Grotesque",sans-serif;letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
+.ad-meta{display:flex;flex-wrap:wrap;justify-content:center;margin:0;color:var(--soft);font:600 15px/1.5 Nunito,sans-serif}
+.ad-meta[hidden]{display:none}
+.ad-meta span+span::before{content:"|";margin:0 9px;opacity:.5;font-weight:400}
+.ad-studio{color:var(--tag);font-weight:800}
+.ad-genres{justify-content:center;gap:8px}
+.ad-genres .anime-genre{padding:7px 15px;font:600 14px Nunito,sans-serif;color:var(--ink)}
+
+.ad-cta{display:grid;gap:8px;margin:20px 0 0}
+.ad-cta .btn{width:100%;min-height:50px;border-radius:14px;justify-content:center}
+.ad-cta .ad-rec{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}
+.aw-sub{margin-top:10px}
+
+.ad-card{margin:22px 0 0;padding:18px 18px 12px;border-radius:18px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line)}
+.ad-card h3{margin:0 0 8px;font:700 19px "Bricolage Grotesque",sans-serif}
+.ad-card .aw-syn{font-size:15px;line-height:1.65}
+.ad-more{display:inline-flex;align-items:center;gap:6px;padding:10px 0 4px;color:var(--tag);font:700 14.5px Nunito,sans-serif}
+.ad-more svg{transition:transform .2s}
+.ad-more[aria-expanded="true"] svg{transform:rotate(180deg)}
+
+.ad-eph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:28px 0 2px}
+.ad-eph-t{margin:0;font:700 23px "Bricolage Grotesque",sans-serif}
+.ad-tools{display:flex;gap:8px}
+.ad-ib{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);cursor:pointer}
+.ad-ib.on{background:var(--tag-bg);box-shadow:inset 0 0 0 1.5px var(--tag);color:var(--tag)}
+.ad-ib:active{transform:scale(.94)}
+.ad-back:focus-visible,.ad-save:focus-visible,.ad-ib:focus-visible,.ad-ep:focus-visible,.ad-more:focus-visible{outline:3px solid var(--lil);outline-offset:3px}
+
+.aw-eps.ad-eplist{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.ad-ep{display:grid;grid-template-columns:128px minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;padding:8px 14px 8px 8px;border:0;border-radius:16px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.ad-ep:active{background:var(--line)}
+.ad-thumb{position:relative;display:block;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:var(--ph,none) center 16%/cover,var(--line)}
+.ad-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ad-thumb .aw-prog{height:3px}
+.ad-ep-b{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ad-ep-b strong{font:600 17px/1.2 "Bricolage Grotesque",sans-serif}
+.ad-ep-d{color:var(--soft);font:500 14px Nunito,sans-serif}
+.ad-ep-v{display:inline-flex;align-items:center;gap:6px;color:var(--soft);font:600 14px Nunito,sans-serif;font-variant-numeric:tabular-nums;align-self:start;padding-top:2px}
+.ad-ep.seen .ad-ep-b strong{color:var(--soft)}
+@media(max-width:360px){.ad-ep{grid-template-columns:104px minmax(0,1fr) auto;gap:10px}}
+.ad-cta .btn.pri{background:var(--tag);color:#fff;box-shadow:none;font-weight:700}
+body.dark .ad-cta .btn.pri{color:#1b142c}
+.ad-cta .btn.pri:disabled{opacity:.5}

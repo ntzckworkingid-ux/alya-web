@@ -1,0 +1,342 @@
+#app:has(.wa-panel:not([hidden]) .dracin) .wa-panel {
+  inset: 0 0 calc(76px + env(safe-area-inset-bottom)) 0;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: linear-gradient(155deg, var(--bg1, #ffe3ef), var(--bg2, #ebdfff) 55%, var(--bg3, #d9ecff));
+}
+body.dark #app:has(.wa-panel:not([hidden]) .dracin) .wa-panel {
+  background: linear-gradient(155deg, var(--bg1, #251637), var(--bg2, #1b1a40) 55%, var(--bg3, #152a3e)) !important;
+}
+#app:has(.wa-panel:not([hidden]) .dracin) .wa-page-head { display: none !important; }
+#app:has(.wa-panel:not([hidden]) .dracin) .wa-page-body { display: block; height: 100%; min-height: 0; gap: 0; }
+/* Bar bawah (HP/tablet, <1100px): 8 kolom sejajar. Di >=1100px navigasi jadi sidebar
+   kiri satu kolom (diatur di app/globals.css), jadi aturan ini TIDAK boleh ikut aktif. */
+@media (max-width: 1099px) {
+  #app:has(.wa-panel:not([hidden]) .dracin) .wa-nav { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  #app:has(.wa-panel:not([hidden]) .dracin) .wa-nav-item { gap: 2px; }
+  #app:has(.wa-panel:not([hidden]) .dracin) .wa-nav-pill { height: 33px; width: 100%; }
+  #app:has(.wa-panel:not([hidden]) .dracin) .wa-nav-label { font-size: clamp(8px, calc(var(--vw,1vw)*2), 10px); }
+}
+
+.dracin {
+  --dracin-accent: #b79cff;
+  --dracin-paper: linear-gradient(155deg, var(--bg1, #ffe3ef), var(--bg2, #ebdfff) 55%, var(--bg3, #d9ecff));
+  --dracin-solid: var(--bg, #f9eff8);
+  --dracin-card: rgba(255, 255, 255, .86);
+  --dracin-surface: rgba(255, 255, 255, .74);
+  --dracin-border: var(--line, rgba(120, 80, 170, .18));
+  --dracin-ink: var(--ink, #3d2b52);
+  --dracin-muted: var(--soft, #7a6590);
+  --dracin-fallback-bg: linear-gradient(145deg, #eadcf7, #d6e4f7);
+  --dracin-fallback-ink: #5a4673;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--dracin-ink);
+  background: var(--dracin-paper);
+  isolation: isolate;
+}
+body.dark .dracin {
+  --dracin-accent: #ff8fc2;
+  --dracin-paper: linear-gradient(155deg, var(--bg1, #251637), var(--bg2, #1b1a40) 55%, var(--bg3, #152a3e));
+  --dracin-solid: var(--bg, #1b142c);
+  --dracin-card: rgba(44, 29, 72, .84);
+  --dracin-surface: rgba(255, 255, 255, .1);
+  --dracin-border: rgba(255, 255, 255, .16);
+  --dracin-ink: #f5ecff;
+  --dracin-muted: #c8b8e6;
+  --dracin-fallback-bg: linear-gradient(145deg, #322450, #1f1b3d);
+  --dracin-fallback-ink: #cbbbe8;
+}
+.dracin-catalog, .dracin-detail {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  background: transparent;
+  color: var(--dracin-ink);
+}
+.dracin-catalog::-webkit-scrollbar, .dracin-detail::-webkit-scrollbar { display: none; }
+.dracin-catalog { padding: max(12px, env(safe-area-inset-top)) 13px 24px; }
+.dracin-catalog-head { display: flex; align-items: end; justify-content: space-between; gap: 12px; padding: 4px 2px 13px; }
+.dracin-catalog-brand { display: flex; flex-direction: column; gap: 1px; }
+.dracin-eyebrow { color: var(--dracin-muted); font: 750 9px/1.2 Nunito, sans-serif; letter-spacing: 1.35px; }
+.dracin-catalog-brand strong { color: var(--dracin-ink); font: 750 25px/1.1 "Bricolage Grotesque", sans-serif; letter-spacing: -.65px; }
+.dracin-catalog-caption { max-width: 52%; padding-bottom: 2px; overflow: hidden; color: var(--dracin-muted); font: 600 11px/1.3 Nunito, sans-serif; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+.dracin-search-form { display: flex; align-items: center; gap: 9px; min-height: 52px; padding: 5px 7px 5px 14px; border: 1px solid var(--dracin-border); border-radius: 16px; background: var(--dracin-surface); color: var(--dracin-ink); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.dracin-search-form > svg { flex: 0 0 auto; color: var(--dracin-ink); }
+.dracin-search-form input { flex: 1; width: 100%; min-width: 0; height: 38px; border: 0; outline: 0; box-shadow: none; padding: 0 6px; color: var(--dracin-ink); background: transparent; font: 500 13px/1.2 Nunito, sans-serif; }
+.dracin-search-form input:focus { box-shadow: none; }
+.dracin-search-form input::placeholder { color: var(--dracin-muted); opacity: .9; }
+.dracin-search-form button { flex: 0 0 auto; min-width: 49px; height: 36px; padding: 0 11px; border: 0; border-left: 1px solid var(--dracin-border); border-radius: 0 11px 11px 0; color: var(--dracin-ink); background: transparent; font: 700 12px Nunito, sans-serif; cursor: pointer; }
+.dracin-search-status { min-height: 0; color: var(--dracin-muted); font: 500 11px/1.4 Nunito, sans-serif; }
+.dracin-search-status:empty { display: none; }
+.dracin-filter-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0 12px; }
+.dracin-filter-button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 45px; padding: 0 7px; border: 1px solid var(--dracin-border); border-radius: 13px; color: var(--dracin-ink); background: var(--dracin-surface); font: 700 clamp(10px, calc(var(--vw,1vw)*2.9), 13px)/1.1 Nunito, sans-serif; white-space: nowrap; cursor: pointer; transition: background .16s ease, border-color .16s ease; }
+.dracin-filter-button svg { flex: 0 0 auto; color: var(--dracin-ink); }
+.dracin-filter-button.is-active { border-color: color-mix(in srgb, var(--dracin-accent) 70%, var(--dracin-border)); background: color-mix(in srgb, var(--dracin-accent) 32%, var(--dracin-surface)); }
+.dracin-category-panel { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 1px 12px; }
+.dracin-category-panel[hidden] { display: none; }
+.dracin-category-chip { min-height: 31px; padding: 0 12px; border: 1px solid var(--dracin-border); border-radius: 99px; color: var(--dracin-ink); background: var(--dracin-card); font: 650 11px Nunito, sans-serif; cursor: pointer; }
+.dracin-category-chip.is-selected { border-color: var(--dracin-accent); background: color-mix(in srgb, var(--dracin-accent) 28%, var(--dracin-card)); color: var(--dracin-ink); }
+.dracin-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 1px 10px; }
+.dracin-section-head > div { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.dracin-section-head strong { overflow: hidden; color: var(--dracin-ink); font: 700 16px/1.25 "Bricolage Grotesque", sans-serif; text-overflow: ellipsis; }
+.dracin-section-head small { color: var(--dracin-muted); font: 500 10px/1.3 Nunito, sans-serif; }
+.dracin-reset-filter { flex: 0 0 auto; padding: 6px 9px; border: 1px solid var(--dracin-border); border-radius: 99px; color: var(--dracin-ink); background: var(--dracin-surface); font: 650 10px Nunito, sans-serif; cursor: pointer; }
+.dracin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 11px; }
+.dracin-card { display: block; width: 100%; min-width: 0; padding: 0; overflow: hidden; border: 1px solid var(--dracin-border); border-radius: 13px; color: var(--dracin-ink); background: var(--dracin-card); text-align: left; cursor: pointer; box-shadow: 0 4px 14px rgba(15, 20, 35, .1); -webkit-tap-highlight-color: transparent; }
+.dracin-card:active { transform: scale(.988); }
+.dracin-card-poster { position: relative; display: grid; width: 100%; aspect-ratio: .735; place-items: center; overflow: hidden; background: var(--dracin-fallback-bg); }
+.dracin-card-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dracin-new-badge { position: absolute; top: 7px; right: 7px; padding: 4px 8px; border-radius: 6px; color: #33243d; background: #e8c8f4; font: 750 10px/1 Nunito, sans-serif; }
+.dracin-card-views { position: absolute; left: 8px; bottom: 8px; display: flex; align-items: center; gap: 4px; color: #fff; font: 750 10px Nunito, sans-serif; text-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
+.dracin-card-copy { display: flex; flex-direction: column; gap: 5px; padding: 9px 9px 11px; }
+.dracin-card-title { display: -webkit-box; overflow: hidden; color: var(--dracin-ink); font: 650 13px/1.35 "Bricolage Grotesque", Nunito, sans-serif; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.dracin-card-meta { overflow: hidden; color: var(--dracin-muted); font: 500 10px/1.3 Nunito, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+.dracin-card-tags { display: flex; gap: 4px; overflow: hidden; margin-top: 3px; }
+.dracin-card-tags em { flex: 0 1 auto; min-width: 0; overflow: hidden; padding: 2px 6px; border: 1px solid var(--dracin-border); border-radius: 99px; color: var(--dracin-muted); font: 600 9px/1.3 Nunito, sans-serif; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
+.dracin-cover-fallback { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 12px; color: var(--dracin-fallback-ink); background: var(--dracin-fallback-bg); font: 800 16px "Bricolage Grotesque", sans-serif; letter-spacing: 1px; text-align: center; }
+.dracin-empty-catalog { grid-column: 1 / -1; display: flex; min-height: 180px; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 22px; border: 1px dashed var(--dracin-border); border-radius: 16px; text-align: center; }
+.dracin-empty-catalog strong { color: var(--dracin-ink); font: 700 17px "Bricolage Grotesque", sans-serif; }
+.dracin-empty-catalog .dracin-note { padding: 0; }
+.dracin-home-error { margin: auto; width: calc(100% - 28px); }
+.dracin-loading-home { display: grid; min-height: 100%; place-items: center; }
+.dracin-note { margin: 0; padding: 18px; color: var(--dracin-muted); text-align: center; font: 500 12px/1.5 Nunito, sans-serif; }
+
+.dracin-detail { padding-bottom: 25px; }
+.dracin-detail-header { position: sticky; z-index: 5; top: 0; display: flex; align-items: center; gap: 12px; min-height: 57px; padding: 8px 14px; border-bottom: 1px solid var(--dracin-border); background: color-mix(in srgb, var(--dracin-solid) 88%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.dracin-detail-header > strong { color: var(--dracin-ink); font: 700 16px "Bricolage Grotesque", sans-serif; }
+.dracin-back { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 38px; padding: 0 10px; border: 1px solid var(--dracin-border); border-radius: 11px; color: var(--dracin-ink); background: var(--dracin-surface); font: 650 11px Nunito, sans-serif; cursor: pointer; }
+.dracin-detail-hero { display: grid; grid-template-columns: minmax(112px, 36%) minmax(0, 1fr); align-items: start; gap: 15px; padding: 18px 15px 12px; }
+.dracin-detail-poster { width: 100%; aspect-ratio: .72; overflow: hidden; border-radius: 12px; background: var(--dracin-fallback-bg); box-shadow: 0 5px 15px rgba(0, 0, 0, .18); }
+.dracin-detail-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dracin-detail-info { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 7px; padding-top: 3px; }
+.dracin-detail-kicker { color: var(--dracin-muted); font: 750 9px Nunito, sans-serif; letter-spacing: 1.2px; }
+.dracin-detail-info h1 { margin: 0; color: var(--dracin-ink); font: 750 clamp(19px, calc(var(--vw,1vw)*5), 25px)/1.16 "Bricolage Grotesque", sans-serif; overflow-wrap: anywhere; }
+.dracin-detail-meta { margin: 0; color: var(--dracin-muted); font: 500 11px/1.4 Nunito, sans-serif; }
+.dracin-detail-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+.dracin-detail-tags span { padding: 4px 7px; border-radius: 99px; color: var(--dracin-ink); background: var(--dracin-surface); border: 1px solid var(--dracin-border); font: 600 9px Nunito, sans-serif; }
+.dracin-primary-button { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 30px); min-height: 47px; margin: 5px 15px 16px; border: 0; border-radius: 99px; color: #fff; background: linear-gradient(135deg, #ff7db5, #9c7dff); font: 750 13px Nunito, sans-serif; cursor: pointer; }
+.dracin-primary-button:disabled { opacity: .5; cursor: not-allowed; }
+.dracin-synopsis { padding: 12px 16px 16px; border-top: 1px solid var(--dracin-border); }
+.dracin-synopsis h2, .dracin-episodes-head h2 { margin: 0; color: var(--dracin-ink); font: 700 16px "Bricolage Grotesque", sans-serif; }
+.dracin-synopsis p { margin: 7px 0 0; color: var(--dracin-muted); font: 500 12px/1.55 Nunito, sans-serif; white-space: pre-line; }
+.dracin-episodes-section { padding: 13px 15px 20px; border-top: 1px solid var(--dracin-border); }
+.dracin-episodes-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.dracin-episodes-head span { color: var(--dracin-muted); font: 550 10px Nunito, sans-serif; }
+.dracin-episode-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.dracin-episode-button { display: flex; min-width: 0; min-height: 54px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 5px 2px; border: 1px solid var(--dracin-border); border-radius: 11px; color: var(--dracin-ink); background: var(--dracin-card); cursor: pointer; }
+.dracin-episode-button > span { font: 750 14px "Bricolage Grotesque", sans-serif; }
+.dracin-episode-button small { color: var(--dracin-muted); font: 500 8px Nunito, sans-serif; }
+.dracin-detail-loading { display: grid; min-height: calc(var(--dvh,1vh)*45); place-items: center; padding: 22px; text-align: center; }
+.dracin-detail-loading > strong { color: var(--dracin-ink); font: 700 19px "Bricolage Grotesque", sans-serif; }
+.dracin-detail-loading .dracin-primary-button { margin-top: 12px; }
+
+.dracin-player-mode { color: #fff; background: #080b0c !important; }
+#app:has(.dracin-player-mode) .wa-panel { background: #080b0c !important; }
+.dracin-feed { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; overflow-y: auto; overflow-x: hidden; scroll-snap-type: y mandatory; scroll-behavior: smooth; overscroll-behavior-y: contain; scrollbar-width: none; background: #080b0c; -webkit-overflow-scrolling: touch; }
+.dracin-feed::-webkit-scrollbar { display: none; }
+.dracin-slide { position: relative; width: min(100%, 470px); height: 100%; min-height: 100%; margin: 0 auto; overflow: hidden; isolation: isolate; background: #090909; scroll-snap-align: start; scroll-snap-stop: always; }
+.dracin-video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; background: #080808; border: 0; outline: 0; }
+.dracin-shade { position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0, 0, 0, .26), transparent 22%, transparent 48%, rgba(0, 0, 0, .68) 100%); }
+.dracin-topbar { position: absolute; z-index: 5; top: max(10px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); display: flex; align-items: center; gap: 12px; pointer-events: none; }
+.dracin-brand { display: flex; flex: 1; flex-direction: column; min-width: 0; text-shadow: 0 1px 8px #000; }
+.dracin-brand strong { font: 700 15px/1.2 "Bricolage Grotesque", sans-serif; letter-spacing: .16em; }
+.dracin-brand small { margin-top: 2px; overflow: hidden; color: rgba(255, 255, 255, .76); font: 500 11px/1.2 Nunito, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+.dracin-topbar .dracin-back { border: 1px solid rgba(255, 255, 255, .2); color: #fff; background: rgba(15, 18, 18, .38); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); pointer-events: auto; }
+.dracin-actions { position: absolute; z-index: 3; right: 13px; bottom: max(104px, calc(88px + env(safe-area-inset-bottom))); display: flex; flex-direction: column; align-items: center; gap: 17px; }
+.dracin-action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 46px; min-height: 44px; padding: 0; border: 0; color: #fff; background: transparent; font: 700 11px/1 Nunito, sans-serif; text-shadow: 0 1px 5px rgba(0, 0, 0, .65); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dracin-action svg { filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .4)); }
+.dracin-action-count { font-variant-numeric: tabular-nums; }
+.dracin-like.is-liked { color: #ff648b; }
+.dracin-like.is-liked svg { fill: #ff648b; stroke: #ff648b; animation: dracin-pop .22s ease-out; }
+.dracin-action-label { font-size: 10px; }
+.dracin-sound, .dracin-play { width: 40px; min-width: 40px; min-height: 40px; border: 1px solid rgba(255, 255, 255, .28); border-radius: 50%; background: rgba(0, 0, 0, .24); }
+.dracin-caption { position: absolute; z-index: 3; left: 17px; right: 74px; bottom: max(24px, calc(18px + env(safe-area-inset-bottom))); display: flex; flex-direction: column; align-items: flex-start; gap: 7px; text-shadow: 0 1px 6px rgba(0, 0, 0, .65); }
+.dracin-episode-tag { display: inline-flex; align-items: center; min-height: 22px; padding: 3px 9px; border: 1px solid rgba(255, 255, 255, .28); border-radius: 99px; background: rgba(0, 0, 0, .28); font: 700 10px Nunito, sans-serif; letter-spacing: .07em; }
+.dracin-caption-title { max-width: 100%; font: 700 17px/1.25 "Bricolage Grotesque", sans-serif; overflow-wrap: anywhere; }
+.dracin-caption-desc { display: -webkit-box; max-width: 100%; margin: 0; overflow: hidden; color: rgba(255, 255, 255, .9); font: 500 12px/1.45 Nunito, sans-serif; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.dracin-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.dracin-tags span { padding: 3px 8px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 99px; color: rgba(255, 255, 255, .9); background: rgba(0, 0, 0, .25); font: 600 10px Nunito, sans-serif; }
+.dracin-video-state { position: absolute; z-index: 2; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: rgba(255, 255, 255, .9); background: rgba(0, 0, 0, .12); font: 600 12px Nunito, sans-serif; pointer-events: none; }
+.dracin-video-state.is-hidden { display: none; }
+.dracin-video-state.is-error { gap: 12px; padding: 24px; text-align: center; background: rgba(0, 0, 0, .58); pointer-events: auto; }
+.dracin-retry { min-height: 38px; padding: 0 16px; border: 1px solid rgba(255, 255, 255, .32); border-radius: 99px; color: #fff; background: rgba(255, 255, 255, .12); font: 700 12px Nunito, sans-serif; cursor: pointer; }
+.dracin-feed-end { display: flex; min-height: 160px; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 22px; text-align: center; background: #101515; scroll-snap-align: start; }
+.dracin-feed-end strong { font: 700 17px "Bricolage Grotesque", sans-serif; }
+.dracin-feed-end p { margin: 0; color: rgba(255, 255, 255, .68); font: 500 12px/1.5 Nunito, sans-serif; }
+.dracin-empty { display: flex; min-height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 28px; text-align: center; }
+.dracin-empty strong { font: 700 21px "Bricolage Grotesque", sans-serif; }
+.dracin-empty p { max-width: 320px; margin: 0; color: rgba(255, 255, 255, .68); font: 500 13px/1.5 Nunito, sans-serif; }
+.dracin-comments-view { width: min(100%, 720px); max-height: min(calc(var(--dvh,1dvh)*82), 760px); overflow: auto; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: var(--sheet, #fff); color: var(--ink, #1d2521); }
+.dracin-comments-view .aw-comments { margin-top: 0; }
+@keyframes dracin-pop { 50% { transform: scale(1.2); } }
+
+@media (min-width: 700px) {
+  .dracin-catalog { padding: 20px clamp(18px, calc(var(--vw,1vw)*3), 34px) 30px; }
+  .dracin-grid { gap: 16px; }
+  .dracin-card-copy { padding: 11px 12px 13px; }
+  .dracin-card-title { font-size: 15px; }
+  .dracin-card-meta { font-size: 11px; }
+  .dracin-detail-hero, .dracin-synopsis, .dracin-episodes-section { max-width: 760px; margin-inline: auto; }
+  .dracin-detail-hero { grid-template-columns: 190px minmax(0, 1fr); padding-top: 24px; }
+  .dracin-detail-info h1 { font-size: 29px; }
+  .dracin-primary-button { max-width: 500px; margin-inline: auto; }
+}
+@media (min-width: 1100px) {
+  /* sidebar kiri: sisihkan lebar sidebar, bukan tinggi bar bawah */
+  #app:has(.wa-panel:not([hidden]) .dracin) .wa-panel { inset: 0 0 0 102px; }
+}
+@media (max-width: 380px) {
+  #app:has(.dracin) .wa-nav { left: 5px; right: 5px; padding-inline: 2px; }
+  #app:has(.dracin) .wa-nav-label { font-size: 8px; }
+  .dracin-catalog { padding-inline: 10px; }
+  .dracin-filter-row { gap: 5px; }
+  .dracin-filter-button { gap: 4px; padding-inline: 4px; }
+  .dracin-grid { gap: 8px; }
+  .dracin-actions { right: 8px; gap: 13px; }
+  .dracin-caption { left: 13px; right: 65px; }
+  .dracin-episode-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dracin-feed { scroll-behavior: auto; }
+  .dracin-like.is-liked svg { animation: none; }
+  .dracin-card:active { transform: none; }
+}
+
+/* Banner besar (stream-hero): cover penuh, cadangan berinisial bila gambar gagal */
+.dracin-hero-cover { display: grid; place-items: center; background: var(--dracin-fallback-bg, var(--chip)); }
+.dracin-hero-cover .dracin-cover-fallback { font: 700 28px "Bricolage Grotesque", sans-serif; letter-spacing: .1em; opacity: .5; }
+.dracin-catalog .sh { margin-top: 0; }
+
+/* Tombol "muat lebih banyak" di bawah grid katalog */
+.dracin-more { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 16px 0 24px; }
+.dracin-more-button { min-width: 210px; padding: 12px 22px; border: 1px solid var(--dracin-border); border-radius: 99px; color: var(--dracin-ink); background: var(--dracin-surface); font: 700 12px Nunito, sans-serif; cursor: pointer; }
+.dracin-more-button:disabled { opacity: .6; cursor: progress; }
+
+
+/* ===== Pemutar & katalog responsif: HP, tablet, laptop, desktop ===== */
+.dracin-backdrop, .dracin-stepper, .dracin-side { display: none; }
+.dracin-progress { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 14px; cursor: pointer; touch-action: none; }
+.dracin-progress::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, .22); transition: height .15s; }
+.dracin-progress i { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--dracin-accent); transition: height .15s; }
+.dracin-progress:hover::before, .dracin-progress:hover i { height: 6px; }
+
+/* Katalog: kolom menyesuaikan lebar layar */
+@media (min-width: 480px) {
+  .dracin-filter-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dracin-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+}
+
+/* Tablet & laptop: panggung 9:16 di tengah dengan latar sampul buram */
+@media (min-width: 700px) {
+  .dracin-player-mode .dracin-backdrop { display: block; position: absolute; inset: 0; z-index: 0; background-size: cover; background-position: center; filter: blur(46px) saturate(1.25) brightness(.42); transform: scale(1.25); pointer-events: none; }
+  .dracin-player-mode .dracin-feed { z-index: 1; background: transparent; }
+  .dracin-player-mode .dracin-video { object-fit: contain; }
+  .dracin-slide { width: min(100%, 440px); border-radius: 20px; box-shadow: 0 24px 70px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .08); }
+  .dracin-topbar { left: 18px; right: auto; max-width: min(420px, 45%); }
+  .dracin-caption-title { font-size: 19px; }
+  .dracin-caption-desc { font-size: 13px; }
+  .dracin-action { min-width: 52px; }
+  .dracin-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+}
+/* Ukuran panggung mengikuti tinggi layar (rasio 9:16) bila browser mendukung container query */
+@supports (width: 1cqw) {
+  @media (min-width: 700px) {
+    .dracin-player-mode .dracin-feed { container-type: size; padding-block: 10px; scroll-padding-block: 10px; }
+    .dracin-player-mode .dracin-slide { width: min(100cqw, calc(100cqh * 9 / 16)); height: 100cqh; min-height: 0; margin: 0 auto 20px; }
+  }
+}
+/* Mouse/trackpad: tombol naik-turun di tepi kanan area video */
+@media (min-width: 700px) and (hover: hover) {
+  .dracin-player-mode .dracin-stepper { position: absolute; z-index: 6; right: 18px; top: 50%; display: flex; flex-direction: column; gap: 12px; transform: translateY(-50%); }
+  .dracin-step { display: grid; width: 46px; height: 46px; place-items: center; border: 1px solid rgba(255, 255, 255, .22); border-radius: 50%; color: #fff; background: rgba(20, 22, 24, .55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); cursor: pointer; transition: background .15s, transform .15s; }
+  .dracin-step:hover { background: rgba(255, 255, 255, .2); }
+  .dracin-step:active { transform: scale(.94); }
+}
+/* Laptop & desktop: video di kiri, info drama + daftar episode di kanan */
+@media (min-width: 1100px) {
+  .dracin-player-mode { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, calc(var(--vw,1vw)*28), 420px); grid-template-rows: minmax(0, 1fr); }
+  .dracin-player-mode .dracin-feed { grid-column: 1; grid-row: 1; }
+  .dracin-player-mode .dracin-side { grid-column: 2; grid-row: 1; z-index: 2; display: flex; min-height: 0; flex-direction: column; gap: 14px; overflow-y: auto; padding: 24px 22px 28px; color: #fff; background: rgba(10, 12, 14, .74); border-left: 1px solid rgba(255, 255, 255, .08); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .25) transparent; }
+  .dracin-player-mode .dracin-stepper { right: calc(clamp(340px, calc(var(--vw,1vw)*28), 420px) + 18px); }
+  .dracin-side-head { display: flex; align-items: center; gap: 14px; }
+  .dracin-side-poster { flex: 0 0 64px; width: 64px; aspect-ratio: .735; overflow: hidden; border-radius: 10px; background: rgba(255, 255, 255, .08); }
+  .dracin-side-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .dracin-side-poster .dracin-cover-fallback { display: grid; height: 100%; place-items: center; font: 700 10px "Bricolage Grotesque", sans-serif; letter-spacing: .1em; opacity: .5; }
+  .dracin-side-info { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+  .dracin-side-info strong { font: 700 18px/1.25 "Bricolage Grotesque", sans-serif; overflow-wrap: anywhere; }
+  .dracin-side-info small { color: rgba(255, 255, 255, .62); font: 600 11px/1.3 Nunito, sans-serif; }
+  .dracin-side .dracin-detail-tags span { color: #fff; border-color: rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .1); font-size: 10px; }
+  .dracin-side-intro { margin: 0; color: rgba(255, 255, 255, .78); font: 500 13px/1.6 Nunito, sans-serif; }
+  .dracin-side .dracin-episodes-head { margin: 6px 0 0; }
+  .dracin-side .dracin-episodes-head h2 { color: #fff; }
+  .dracin-side .dracin-episodes-head span { color: rgba(255, 255, 255, .58); }
+  .dracin-side-eps { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 8px; }
+  .dracin-side-ep { height: 40px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 10px; color: #fff; background: rgba(255, 255, 255, .07); font: 700 13px "Bricolage Grotesque", sans-serif; cursor: pointer; transition: background .15s, border-color .15s; }
+  .dracin-side-ep:hover { background: rgba(255, 255, 255, .16); }
+  .dracin-side-ep.is-active { border-color: transparent; color: #1b1030; background: var(--dracin-accent); }
+  .dracin-grid { grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 18px; }
+  .dracin-catalog > * { max-width: 1400px; margin-inline: auto; }
+}
+@media (min-width: 1600px) {
+  .dracin-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dracin-progress::before, .dracin-progress i, .dracin-step, .dracin-side-ep { transition: none; }
+}
+
+/* ===== Riwayat nonton & lanjutkan menonton ===== */
+.dracin-head-side { display: flex; min-width: 0; flex-direction: column; align-items: flex-end; gap: 6px; }
+.dracin-head-side .dracin-catalog-caption { max-width: 100%; }
+.dracin-history-button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 1px solid var(--dracin-border); border-radius: 99px; color: var(--dracin-ink); background: var(--dracin-surface); font: 700 12px Nunito, sans-serif; cursor: pointer; }
+.dracin-history-button:hover { background: color-mix(in srgb, var(--dracin-accent) 22%, var(--dracin-surface)); }
+.dracin-continue[hidden], .dracin-history-clear[hidden] { display: none !important; }
+.dracin-continue { margin: 4px 0 14px; }
+.dracin-continue-row { display: flex; gap: 11px; overflow-x: auto; padding: 2px 1px 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
+.dracin-continue-row::-webkit-scrollbar { display: none; }
+.dracin-continue-card { flex: 0 0 128px; display: block; min-width: 0; padding: 0; overflow: hidden; border: 1px solid var(--dracin-border); border-radius: 13px; color: var(--dracin-ink); background: var(--dracin-card); text-align: left; cursor: pointer; scroll-snap-align: start; }
+.dracin-continue-card:active { transform: scale(.988); }
+.dracin-continue-poster, .dracin-history-item-poster { position: relative; display: grid; width: 100%; place-items: center; overflow: hidden; background: var(--dracin-fallback-bg); }
+.dracin-continue-poster { aspect-ratio: .735; }
+.dracin-continue-poster img, .dracin-history-item-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dracin-continue-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(0, 0, 0, .35); }
+.dracin-continue-bar i { display: block; height: 100%; background: var(--dracin-accent); }
+.dracin-continue-copy { display: flex; flex-direction: column; gap: 3px; padding: 8px 8px 10px; }
+.dracin-continue-copy strong { display: -webkit-box; overflow: hidden; font: 650 12px/1.35 "Bricolage Grotesque", Nunito, sans-serif; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.dracin-continue-copy small { overflow: hidden; color: var(--dracin-muted); font: 500 10px/1.3 Nunito, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+
+.dracin-history-clear { margin-left: auto; min-height: 34px; padding: 0 12px; border: 1px solid var(--dracin-border); border-radius: 99px; color: var(--dracin-ink); background: var(--dracin-surface); font: 700 11px Nunito, sans-serif; cursor: pointer; }
+.dracin-history-list { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 760px; margin: 0 auto; padding: 14px 14px 28px; }
+.dracin-history-item { display: flex; align-items: stretch; gap: 8px; }
+.dracin-history-open { display: flex; flex: 1; min-width: 0; align-items: center; gap: 12px; padding: 8px; border: 1px solid var(--dracin-border); border-radius: 14px; color: var(--dracin-ink); background: var(--dracin-card); text-align: left; cursor: pointer; }
+.dracin-history-open:hover { border-color: color-mix(in srgb, var(--dracin-accent) 60%, var(--dracin-border)); }
+.dracin-history-item-poster { flex: 0 0 62px; width: 62px; aspect-ratio: .735; border-radius: 9px; }
+.dracin-history-copy { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.dracin-history-copy strong { display: -webkit-box; overflow: hidden; font: 650 14px/1.35 "Bricolage Grotesque", Nunito, sans-serif; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.dracin-history-copy small { color: var(--dracin-muted); font: 500 11px/1.3 Nunito, sans-serif; }
+.dracin-history-remove { flex: 0 0 42px; display: grid; place-items: center; border: 1px solid var(--dracin-border); border-radius: 14px; color: var(--dracin-muted); background: var(--dracin-surface); cursor: pointer; }
+.dracin-history-remove:hover { color: var(--dracin-ink); }
+.dracin-history-remove:disabled { opacity: .5; cursor: progress; }
+
+/* Penanda episode di halaman detail */
+.dracin-episode-button.is-watched { opacity: .62; }
+.dracin-episode-button.is-watched small::after { content: " ✓"; }
+.dracin-episode-button.is-partial { border-color: var(--dracin-accent); box-shadow: inset 0 -3px 0 var(--dracin-accent); }
+
+@media (min-width: 700px) {
+  .dracin-continue-card { flex-basis: 150px; }
+  .dracin-history-item-poster { flex-basis: 74px; width: 74px; }
+}
+@media (min-width: 1100px) {
+  .dracin-continue-card { flex-basis: 170px; }
+}

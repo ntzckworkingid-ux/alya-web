@@ -1,0 +1,29 @@
+/* Misi harian (V34): kartu pastel biru senada dengan banner Alya di tab Stream. Palet tetap terang supaya kontras terjaga di mode gelap. */
+.ms{margin:0 0 14px;max-width:720px;padding:14px 14px 12px;border-radius:20px;background:linear-gradient(135deg,#eaf5ff,#d3e8ff);color:#24508f;box-shadow:0 0 0 1px rgba(63,134,230,.28),0 10px 26px -16px rgba(36,80,143,.55)}
+.ms-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px}
+.ms-top h3{margin:0;font-size:17px;font-weight:800;color:#24508f}
+.ms-reset{font-size:12px;font-weight:700;color:#4b77b8}
+.ms-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ms-row{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;padding:9px 10px;border-radius:16px;background:rgba(255,255,255,.78);box-shadow:0 2px 0 rgba(63,134,230,.16)}
+.ms-ico{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#bfe0ff;color:#3f86e6;font-size:16px;font-weight:800}
+.ms-txt{display:grid;gap:3px;min-width:0}
+.ms-txt b{font-size:14px;font-weight:800;line-height:1.2;color:#24508f}
+.ms-txt small{font-size:12px;line-height:1.25;color:#4b77b8}
+.ms-bar{display:block;height:7px;border-radius:999px;background:#d6e8fb;overflow:hidden}
+.ms-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#6bb4ff,#ff93a8);transition:width .4s}
+.ms-claim,.ms-done,.ms-rw{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:13px;font-weight:800}
+.ms-claim{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:#3f86e6;color:#fff;cursor:pointer;box-shadow:0 3px 0 #2f6bc2}
+.ms-claim:active{transform:translateY(2px);box-shadow:0 1px 0 #2f6bc2}
+.ms-claim:disabled{opacity:.55;cursor:default}
+.ms-claim:focus-visible{outline:3px solid #ff93a8;outline-offset:2px}
+.ms-done{color:#2d9a63}
+.ms-rw{color:#4b77b8}
+.ms-row.claimed{background:rgba(255,255,255,.5)}
+.ms-row.claimed .ms-ico{background:#c9f0dc;color:#2d9a63}
+.ms-row.claimed .ms-txt b{color:#4b77b8;text-decoration:line-through;text-decoration-thickness:1px}
+.ms-row.ready{box-shadow:0 0 0 2px #6bb4ff,0 2px 0 rgba(63,134,230,.16)}
+.ms-row.bonus .ms-ico{background:#ffe29a;color:#c98a00}
+.ms-row.bonus.ready{box-shadow:0 0 0 2px #ffc93c,0 2px 0 rgba(201,138,0,.2)}
+.ms-foot{margin:10px 2px 0;font-size:12px;font-weight:700;color:#4b77b8}
+.ms .fr-gem{flex:none}
+@media (prefers-reduced-motion:reduce){.ms-bar i{transition:none}}

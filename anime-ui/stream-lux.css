@@ -1,0 +1,82 @@
+/* Stream lux: tampilan halaman Stream mengikuti desain referensi KomaNime.
+   Gelap #0E0F12 / kartu #151822 / tepi putih 8%, aksen merah-oranye, huruf Plus Jakarta Sans + DM Sans.
+   Hanya tampilan; logika tidak berubah. Warna dasar tetap lewat token tema supaya mode terang ikut. */
+
+#app:has(.aw-tabs){--kx:#f0503c;--kx-2:#ff7a52;--kx-card:var(--chip);--kx-edge:var(--line);--kx-head:"Plus Jakarta Sans","Bricolage Grotesque",system-ui,sans-serif;--kx-body:"DM Sans",Nunito,system-ui,sans-serif;--kx-mono:"JetBrains Mono",ui-monospace,monospace}
+body.dark #app:has(.aw-tabs),body.theme-black #app:has(.aw-tabs){--kx-card:#151822;--kx-edge:rgba(255,255,255,.08)}
+
+/* ---------- kepala sapaan ---------- */
+#app .sx-hi small{font:500 13px/1.2 var(--kx-body);letter-spacing:0;color:var(--soft)}
+#app .sx-hi strong{font:800 21px/1.15 var(--kx-head);letter-spacing:-.02em}
+#app .sx-acts{background:var(--kx-card);box-shadow:inset 0 0 0 1px var(--kx-edge)}
+#app .sx-ib{color:var(--kx)}
+#app .sx-dot{background:var(--kx);box-shadow:0 0 0 2px var(--kx-card)}
+
+/* judul halaman lama (pil merah + titik berdenyut) jadi judul biasa */
+#app:has(.aw-tabs) .wa-page-head h2{display:block;padding:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font:800 24px/1.1 var(--kx-head);letter-spacing:-.02em;text-transform:none}
+#app:has(.aw-tabs) .wa-page-head h2::before{display:none}
+
+/* ---------- tab kategori: pil bertepi, tab aktif terisi aksen ---------- */
+#app .aw-tabs{display:flex;gap:4px;margin:4px 0 12px;padding:4px;border:0;border-radius:999px;background:var(--kx-card);box-shadow:inset 0 0 0 1px var(--kx-edge);overflow-x:auto;scrollbar-width:none;align-items:stretch}
+#app .aw-tabs::-webkit-scrollbar{display:none}
+#app .aw-tab{flex:1 0 auto;justify-content:center;padding:10px 16px;border-radius:999px;background:none;box-shadow:none;color:var(--soft);font:600 14px/1 var(--kx-head);letter-spacing:0;transition:background .2s,color .2s}
+#app .aw-tab.on{background:linear-gradient(135deg,var(--kx),var(--kx-2));color:#fff;box-shadow:0 8px 18px -8px rgba(240,80,60,.75)}
+#app .aw-tab.on::after{display:none}
+
+/* ---------- tombol Genre ---------- */
+#app .ag-bar{margin:14px 0 4px}
+#app .ag-open{padding:10px 16px 10px 14px;border:0;border-radius:999px;background:var(--kx-card);box-shadow:inset 0 0 0 1px var(--kx-edge);color:var(--ink);font:600 14px/1 var(--kx-head)}
+#app .ag-open svg{color:var(--soft)}
+#app .ag-open.on{background:rgba(240,80,60,.14);box-shadow:inset 0 0 0 1px rgba(240,80,60,.5);color:var(--kx)}
+#app .ag-open.on svg{color:inherit}
+
+/* ---------- judul bagian: judul + garis aksen pendek, tautan di kanan ---------- */
+#app .aw-sech{margin:22px 0 2px;align-items:center}
+#app .aw-sech h3{display:flex;align-items:center;gap:10px;font:800 22px/1.15 var(--kx-head);letter-spacing:-.02em}
+#app .aw-sech h3::first-letter{text-transform:uppercase}
+#app .aw-sech h3::after{content:"";display:block;width:16px;height:3px;margin:0;border-radius:2px;background:var(--kx)}
+#app .aw-sech .aw-sort{padding:4px 0;color:var(--kx);font:700 13px/1 var(--kx-body);letter-spacing:0;text-transform:none;text-decoration:none}
+#app .aw-sech .aw-sort::after{content:" \203A";font-size:16px}
+
+/* ---------- kartu poster katalog (Terbaru, Ongoing, Tamat, genre) ---------- */
+.ak-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px;margin-top:14px}
+@media(min-width:600px){.ak-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 14px}}
+.ak-tile{display:block;width:100%;min-width:0;padding:0;border:0;border-radius:12px;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.ak-tile:focus-visible{outline:2px solid var(--kx);outline-offset:3px}
+.ak-pic{position:relative;display:block;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--kx-card,var(--chip));box-shadow:inset 0 0 0 1px var(--kx-edge,var(--line));transition:transform .2s,box-shadow .25s}
+.ak-pic .anime-poster{position:absolute;inset:0;display:block}
+.ak-pic .anime-poster img,.ak-pic .anime-placeholder{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;border-radius:0}
+.ak-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7),transparent 45%,rgba(0,0,0,.22));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);border-radius:inherit;pointer-events:none}
+.ak-chips{position:absolute;z-index:2;top:7px;left:7px;right:7px;display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.ak-ep,.ak-new,.ak-score{display:inline-flex;align-items:center;gap:3px;padding:3px 6px;border-radius:6px;font:700 10px/1.1 var(--kx-mono,ui-monospace,monospace);letter-spacing:0}
+.ak-ep{background:rgba(11,13,19,.82);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);color:#fff}
+.ak-new{background:#10b981;color:#04120d;font-family:var(--kx-body,Nunito,sans-serif);font-weight:800}
+.ak-score{position:absolute;z-index:2;right:7px;bottom:7px;background:rgba(11,13,19,.85);box-shadow:inset 0 0 0 1px rgba(251,191,36,.3);color:#fcd34d;font-variant-numeric:tabular-nums}
+.ak-score svg{width:10px;height:10px;color:#fbbf24;fill:#fbbf24}
+.ak-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px;padding:0 2px;font:700 13px/1.3 var(--kx-head,"Bricolage Grotesque",sans-serif);overflow-wrap:anywhere;transition:color .2s}
+.ak-meta{display:block;margin-top:2px;padding:0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft);font:400 11px/1.4 var(--kx-body,Nunito,sans-serif)}
+.ak-meta:empty{display:none}
+.ak-tile:active .ak-pic{transform:scale(.97)}
+@media(hover:hover){
+  .ak-tile:hover .ak-pic{transform:translateY(-4px);box-shadow:inset 0 0 0 1px rgba(240,80,60,.5),0 12px 28px rgba(240,80,60,.16)}
+  .ak-tile:hover .ak-title{color:var(--kx,var(--tag))}
+}
+
+/* kartu poster di rail (Donghua, Drakor, dan lainnya) ikut bentuknya */
+#app:has(.aw-tabs) .anime-card .anime-poster{border-radius:12px;box-shadow:inset 0 0 0 1px var(--kx-edge)}
+#app:has(.aw-tabs) .anime-card .anime-poster img{border-radius:12px}
+#app:has(.aw-tabs) .anime-card strong{font:700 13px/1.3 var(--kx-head)}
+#app:has(.aw-tabs) .anime-card .anime-tag.on{background:var(--kx)!important;color:#fff!important}
+
+/* ---------- menu bawah: tab Stream sama seperti tab lain; aktif = lingkaran aksen redup ---------- */
+body #app .wa-nav .wa-nav-item[data-page="anime"] .wa-nav-pill{background:transparent!important;color:inherit!important;box-shadow:none!important;transform:none!important}
+body #app .wa-nav .wa-nav-item[data-page="anime"] .wa-nav-pill::after{display:none!important}
+body #app .wa-nav .wa-nav-item[data-page="anime"] .wa-nav-pill svg{color:currentColor!important;stroke:currentColor!important}
+body #app .wa-nav .wa-nav-item[data-page="anime"] .wa-nav-label{color:var(--soft)!important;font-weight:700!important;letter-spacing:0!important}
+body #app:has(.aw-tabs) .wa-nav .wa-nav-item.active .wa-nav-pill{background:rgba(240,80,60,.16)!important;color:#f0503c!important;box-shadow:inset 0 0 0 1px rgba(240,80,60,.4)!important}
+body #app:has(.aw-tabs) .wa-nav .wa-nav-item.active .wa-nav-label{color:var(--ink)!important;font-weight:800!important}
+
+@media (prefers-reduced-motion:reduce){
+  .ak-pic,.ak-title,#app .aw-tab{transition:none}
+  .ak-tile:active .ak-pic,.ak-tile:hover .ak-pic{transform:none}
+}

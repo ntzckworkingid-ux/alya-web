@@ -1,0 +1,34 @@
+/* Kunci border/efek profil, panel Item founder, dan pemotong foto profil. */
+.frb,.pfxp-th{position:relative}
+.frb.locked img,.pfxp-it.locked .pfxp-th img{filter:grayscale(.85) brightness(.7)}
+.frb.locked,.pfxp-it.locked{opacity:.92}
+.lk-ico{display:inline-block;width:12px;height:12px;flex:none;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4z'/%3E%3C/svg%3E") center/contain no-repeat}
+.lk-ico.big{width:22px;height:22px}
+.lk-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:rgba(23,18,31,.78);color:#fff;font:700 11px "Bricolage Grotesque",Nunito,sans-serif;line-height:1.5}
+.pfxp-th .lk-tag{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);white-space:nowrap}
+.lk-bar{display:flex;align-items:center;gap:10px;margin:12px 0;padding:10px 12px;border-radius:16px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--pink);color:var(--ink)}
+.lk-bar[hidden]{display:none}
+.lk-msg{display:grid;gap:2px;flex:1;min-width:0}
+.lk-msg b{font:700 14px "Bricolage Grotesque",Nunito,sans-serif}
+.lk-msg small{font-size:12px;line-height:1.4;color:var(--soft)}
+.lk-bar .btn{flex:none}
+.ci{display:grid;gap:10px}
+.ci-prev{display:grid;place-items:center;min-height:130px;padding:20px 0;border-radius:18px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.ci-pfx{width:min(100%,220px);min-height:340px;border-radius:18px;background:#1b1626}
+.ci-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ci-row .nm{display:grid;flex:1;min-width:110px}
+.ci-row input[type=range]{flex:1 1 120px;min-width:100px}
+.crp{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:16px;background:rgba(10,8,16,.72);overscroll-behavior:contain}
+.crp-box{display:grid;gap:10px;justify-items:center;width:min(100%,380px);max-height:100%;overflow:auto;padding:18px;border-radius:24px;background:var(--sheet,#fff);color:var(--ink)}
+.crp-box h3{margin:0;font:700 18px "Bricolage Grotesque",Nunito,sans-serif}
+.crp-box .hint{margin:0;text-align:center}
+.crp-stage{position:relative;overflow:hidden;border-radius:16px;background:#fff;touch-action:none}
+.crp-cv{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+.crp-cv:active{cursor:grabbing}
+.crp-ring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.9);pointer-events:none}
+.crp-z{display:grid;gap:4px;width:100%;font-weight:700;font-size:13px}
+.crp-z input{width:100%}
+.crp-act{display:flex;gap:8px;width:100%;flex-wrap:wrap}
+.crp-act .btn{flex:1;justify-content:center;min-width:100px}

@@ -1,0 +1,63 @@
+/* Banner besar Stream / Dracin. Token tema Alya (--ink --soft --chip --line --tag --tag-bg), ikut mode terang / gelap.
+   Gambar larut ke latar halaman lewat mask, jadi tidak ada lapisan gelap dan tidak ada pita gradien. */
+.sh{--sh-halo:rgba(255,246,255,.9);position:relative;margin:4px calc(var(--sh-bleed,20px)*-1) 8px;color:var(--ink);isolation:isolate}
+body.dark .sh{--sh-halo:rgba(20,12,36,.92)}
+.sh-stage{position:relative;min-height:clamp(470px,calc(var(--vw,1vw)*134),600px)}
+.sh-slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility .5s}
+.sh-slide.on{opacity:1;visibility:visible;z-index:1}
+
+/* gambar */
+.sh-art{position:absolute;inset:0;z-index:-1;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 44%,rgba(0,0,0,.5) 70%,transparent 97%);mask-image:linear-gradient(180deg,#000 0,#000 44%,rgba(0,0,0,.5) 70%,transparent 97%)}
+.sh-art .anime-poster,.sh-art>span,.sh-art>div{display:block;width:100%;height:100%}
+.sh .sh-art img,.sh .sh-art .anime-placeholder{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:50% 14%;border-radius:0}
+
+/* keterangan */
+.sh-copy{padding:0 calc(var(--sh-bleed,20px) + 4px) 22px;display:flex;flex-direction:column;align-items:flex-start;gap:9px;max-width:620px}
+.sh-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sh-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:var(--tag-bg);color:var(--tag);font:700 12px Nunito,sans-serif;font-variant-numeric:tabular-nums}
+.sh-chip.kind{background:var(--tag);color:#fff}
+body.dark .sh-chip.kind{color:#1b142c}
+.sh-chip.score svg{fill:currentColor}
+.sh-copy h2{margin:0;font:700 clamp(30px,calc(var(--vw,1vw)*9),46px)/1.02 "Bricolage Grotesque",sans-serif;letter-spacing:-.025em;text-shadow:0 1px 16px var(--sh-halo),0 0 3px var(--sh-halo);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.sh-gen{margin:0;font:700 14px Nunito,sans-serif;color:var(--soft);text-shadow:0 0 10px var(--sh-halo)}
+.sh-syn{margin:0;font:500 14.5px/1.5 Nunito,sans-serif;color:var(--ink);opacity:.86;max-width:52ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 0 10px var(--sh-halo)}
+.sh-cta{margin-top:5px}
+.sh-btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 26px 0 20px;border:0;border-radius:999px;background:var(--tag);color:#fff;font:600 16px "Bricolage Grotesque",sans-serif;cursor:pointer;box-shadow:0 12px 24px -12px var(--tag);-webkit-tap-highlight-color:transparent}
+body.dark .sh-btn{color:#1b142c}
+.sh-btn:active{transform:scale(.97)}
+.sh-btn:focus-visible,.sh-bar:focus-visible,.sh-nav:focus-visible{outline:3px solid var(--lil);outline-offset:3px}
+
+/* penanda halaman: garis progres di atas gambar */
+.sh-bars{position:absolute;top:12px;left:14px;right:14px;z-index:3;display:flex;gap:5px}
+.sh-bar{flex:1;height:16px;padding:0;border:0;background:none;display:flex;align-items:center;cursor:pointer}
+.sh-bar i{position:relative;display:block;width:100%;height:3px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.55);box-shadow:0 0 0 .5px rgba(40,20,70,.3)}
+.sh-bar i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left center}
+.sh-bar.done i::after{transform:scaleX(1)}
+.sh-bar.on i::after{animation:sh-fill var(--sh-dur,6.5s) linear forwards}
+.sh.still .sh-bar.on i::after{animation:none;transform:scaleX(1)}
+.sh[data-hold] .sh-bar.on i::after,.sh:hover .sh-bar.on i::after,.sh:focus-within .sh-bar.on i::after{animation-play-state:paused}
+@keyframes sh-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* ketuk sisi kiri / kanan gambar untuk pindah (tidak menutup keterangan) */
+.sh-nav{position:absolute;top:30px;bottom:48%;width:30%;z-index:2;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sh-nav.prev{left:0}.sh-nav.next{right:0}
+.sh.still .sh-nav{display:none}
+
+@media(min-width:760px){
+  .sh{margin:4px 0 12px;border-radius:26px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+  .sh-stage{min-height:410px}
+  .sh-art{left:auto;width:46%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 40%);mask-image:linear-gradient(90deg,transparent 0,#000 40%)}
+  .sh-copy{padding:0 38px 40px;max-width:54%}
+  .sh-bars{left:38px;right:38px}
+  .sh-nav{display:none}
+}
+
+/* ---------- rail peringkat ---------- */
+.sh-top{display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:6px 20px 14px;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:0 20px}
+.sh-top::-webkit-scrollbar{display:none}
+.sh-top-li{position:relative;flex:none;display:flex;align-items:flex-end;scroll-snap-align:start}
+.sh-num{position:relative;z-index:0;flex:none;min-width:44px;margin-right:-16px;padding-bottom:30px;text-align:right;font:800 74px/.8 "Bricolage Grotesque",sans-serif;letter-spacing:-.09em;color:transparent;-webkit-text-stroke:2.2px var(--tag);user-select:none}
+.sh-top-li>.anime-card,.sh-top-li>.dracin-card{position:relative;z-index:1;width:124px;flex:none}
+@media(min-width:700px){.sh-top{margin:0;padding-left:0;padding-right:0}.sh-top-li>.anime-card,.sh-top-li>.dracin-card{width:150px}}
+
+@media(prefers-reduced-motion:reduce){.sh-slide{transition:none}}

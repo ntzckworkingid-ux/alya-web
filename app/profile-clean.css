@@ -1,0 +1,117 @@
+/* Profil: tampilan ringkas, satu tombol utama */
+.pf-clean{gap:8px}
+.pf-clean .pf-chips{margin-top:2px}
+.pf-clean .pf-bio{max-width:420px;text-align:center;font-size:14px;line-height:1.5;color:var(--ink);margin:2px 0 4px;padding:0 6px;position:relative;z-index:4}
+.pf-clean .pf-bio.empty{color:var(--soft)}
+.pf-stats{display:flex;align-items:stretch;justify-content:center;width:100%;max-width:420px;border-radius:18px;background:var(--chip);position:relative;z-index:4}
+.pfs{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px;min-width:0}
+.pfs+.pfs{border-left:1px solid var(--line)}
+.pfs b{font:600 17px "Bricolage Grotesque",Nunito,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfs small{font-size:12px;color:var(--soft)}
+.pf-join{font-size:12px;color:var(--soft);position:relative;z-index:4;margin:0}
+.pf-clean .pf-main{width:100%;max-width:420px;justify-content:center;gap:8px;margin:6px 0 4px}
+
+/* Profil orang (ketuk profil): tata letak gaya Discord. Warna tetap mengikuti tema aplikasi. */
+.alya-profile-sheet .pf.pfd{align-items:stretch;text-align:left;gap:12px;padding:0 16px calc(42px + env(safe-area-inset-bottom))}
+.alya-profile-sheet .pfd .pf-b{height:170px;width:calc(100% + 32px);margin:0 -16px -52px}
+.alya-profile-sheet .pfd .pf-a{align-self:flex-start;margin:0}
+.alya-profile-sheet .pfd .pf-a .av{border:0}
+.pfd-head{display:grid;gap:4px;justify-items:start;position:relative;z-index:4}
+.pfd .profile-tag-heading{margin:0;text-align:left}
+.pfd-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--soft);font:600 15px Nunito,system-ui,sans-serif}
+.pfd .pfd-un{margin:0;font-size:15px}
+.pfd .pf-chips{justify-content:flex-start;margin-top:2px}
+.pfd-btns{display:flex;gap:10px;position:relative;z-index:4}
+.pfd .pfd-main{flex:1;width:auto;max-width:none;margin:0;min-height:46px;border-radius:14px}
+.pfd-ib{flex:none;width:52px;min-height:46px;padding:0;display:grid;place-items:center;border-radius:14px;background:var(--chip)}
+.pfd .pf-stats{max-width:none;border-radius:16px}
+.pfd-sec{position:relative;z-index:4;display:grid;gap:6px;padding:12px 14px;border-radius:16px;background:var(--chip)}
+.pfd-lb{font:700 12px "Bricolage Grotesque",Nunito,sans-serif;color:var(--soft);letter-spacing:.02em}
+.pfd .pf-bio{max-width:none;text-align:left;margin:0;padding:0;font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.pfd .pf-join{margin:0;font-size:14px;color:var(--ink)}
+.pfd .pf-stream{display:none}
+
+/* ---------- Profil setengah layar (gaya Discord) ---------- */
+.ov:has(.alya-profile-half){place-items:end center}
+.sheet.alya-profile-sheet.alya-profile-half{position:relative;height:auto;min-height:0;max-height:calc(var(--dvh,1dvh)*76);width:100%;max-width:560px;border-radius:26px 26px 0 0!important;overflow-y:auto;overscroll-behavior:contain;animation:pfdUp .28s cubic-bezier(.2,.8,.2,1) both}
+.alya-profile-half::before{content:"";position:absolute;top:8px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:99px;background:rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(0,0,0,.18);z-index:30;pointer-events:none}
+.alya-profile-half .pf.alya-profile-full{min-height:0;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.alya-profile-half .pf-b{height:128px}
+.alya-profile-half .x{position:absolute;top:14px;left:auto;right:14px}
+@keyframes pfdUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media(min-width:640px){.ov:has(.alya-profile-half){place-items:center}.sheet.alya-profile-sheet.alya-profile-half{border-radius:26px!important;max-height:calc(var(--dvh,1dvh)*86)}}
+
+/* ---------- Nameplate ---------- */
+.lbr.np::before{background:var(--np) right center/cover no-repeat;opacity:1;-webkit-mask:linear-gradient(90deg,transparent 14%,#000 72%);mask:linear-gradient(90deg,transparent 14%,#000 72%)}
+.who.np,.alya-private-author.np{position:relative;isolation:isolate;display:flex;align-items:center;gap:6px;width:max-content;max-width:100%;min-width:min(100%,250px);padding:4px 12px;border-radius:10px;overflow:hidden}
+.who.np::before,.alya-private-author.np::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--np) right center/cover no-repeat;-webkit-mask:linear-gradient(90deg,transparent 10%,#000 70%);mask:linear-gradient(90deg,transparent 10%,#000 70%)}
+.np-pick{display:grid;gap:8px}
+.np-it{display:grid;gap:6px;padding:8px;border:0;border-radius:14px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:600 13px "Bricolage Grotesque",Nunito,sans-serif;text-align:left;cursor:pointer}
+.np-it.on{box-shadow:inset 0 0 0 2px var(--pink)}
+.np-it.none{min-height:40px;align-content:center}
+.np-th{display:block;height:46px;border-radius:10px;background:#1b1626 center/cover no-repeat}
+.np-nm{padding:0 2px}
+
+.np-it.locked .np-th{position:relative;filter:saturate(.45) brightness(.8)}
+.np-th .lk-tag{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);white-space:nowrap}
+.np-it.locked .np-th .lk-tag{filter:none}
+
+/* ---------- Nameplate di luar chat: podium, level, tajir, komentar, Anggota, story, timeline ---------- */
+.np-host{position:relative;isolation:isolate}
+i.np-bg{position:absolute;inset:0;z-index:-1;display:block;pointer-events:none;border-radius:inherit;background:var(--np) right center/cover no-repeat;-webkit-mask:linear-gradient(90deg,transparent 14%,#000 72%);mask:linear-gradient(90deg,transparent 14%,#000 72%)}
+.ps .pn.np-host{max-width:100%;box-sizing:border-box;padding:3px 14px;border-radius:10px;overflow:hidden}
+.ps .pn>i.np-bg{background-position:center;-webkit-mask:linear-gradient(90deg,transparent 4%,#000 28%,#000 72%,transparent 96%);mask:linear-gradient(90deg,transparent 4%,#000 28%,#000 72%,transparent 96%)}
+.lvr-h.np-host,.rcr-h.np-host{margin:-4px -6px;padding:4px 6px;border-radius:16px}
+.lvr-h>i.np-bg,.rcr-h>i.np-bg{opacity:.6}
+.aw-who.np-host{box-sizing:border-box;padding:4px 12px;border-radius:10px;width:max-content;max-width:100%;min-width:min(100%,220px);overflow:hidden}
+.mrow2.np-host,.stv-pr.np-host{border-radius:14px;overflow:hidden}
+.alya-feed-post header.np-host{border-radius:14px}
+.alya-feed-comment.np-host{padding-inline:10px;border-radius:14px;overflow:hidden}
+
+/* ---------- Nameplate terang: teks angka tetap terbaca ---------- */
+/* plate hanya di area nama (kiri-tengah) dan memudar sebelum area angka di kanan */
+.lbr.np::before{background-position:center;filter:brightness(.82);-webkit-mask:linear-gradient(90deg,transparent 8%,#000 28%,#000 58%,transparent 78%);mask:linear-gradient(90deg,transparent 8%,#000 28%,#000 58%,transparent 78%)}
+i.np-bg{background-position:center;filter:brightness(.82);-webkit-mask:linear-gradient(90deg,transparent 8%,#000 28%,#000 58%,transparent 78%);mask:linear-gradient(90deg,transparent 8%,#000 28%,#000 58%,transparent 78%)}
+.lvr-h>i.np-bg,.rcr-h>i.np-bg{opacity:1}
+/* angka di kanan (waktu nonton, level, Fragment) diberi latar gelap supaya kontras di atas plate apa pun */
+.lbr.np .ct,.lvr-h.np-host .lvr-lv,.rcr-h.np-host .rcr-v{padding:4px 10px;border-radius:12px;background:rgba(10,8,22,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lbr.np .ct b,.rcr-h.np-host .rcr-v b{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.lbr.np .ct small,.lvr-h.np-host .lvr-lv small,.rcr-h.np-host .rcr-v small{color:rgba(255,255,255,.78)}
+/* nama dan podium */
+.lbr.np .nm,.lvr-h.np-host .nm,.rcr-h.np-host .nm{text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 8px rgba(0,0,0,.45)}
+.ps .pn.np-host{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.5)}
+.ps .pn>i.np-bg{filter:brightness(.7)}
+
+/* ========== V47 leaderboard: nameplate jelas, angka utuh, tanpa border rank ========== */
+/* 1) nameplate tampil penuh dan tajam (tanpa pudar di kiri/kanan) */
+.lbr.np::before{background:var(--np) center/cover no-repeat;opacity:1;filter:brightness(.94);-webkit-mask:none;mask:none}
+i.np-bg,.ps .pn>i.np-bg,.lvr-h>i.np-bg,.rcr-h>i.np-bg{background:var(--np) center/cover no-repeat;opacity:1;filter:brightness(.94);-webkit-mask:none;mask:none}
+
+/* 2) angka (waktu nonton, level, Fragment) selalu di atas plate, di pil gelap, tidak terpotong */
+.lbr .ct,.lvr-lv,.rcr-v{position:relative;z-index:3;flex:none;max-width:none;min-width:max-content;overflow:visible;padding:5px 12px;border-radius:14px;background:rgba(12,9,26,.9);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.lbr .ct b{color:#fff;white-space:nowrap}
+.lbr .ct small,.lvr-lv small,.rcr-v small{color:rgba(255,255,255,.78)}
+.lvr-lv b,.rcr-v b{max-width:none;overflow:visible;text-overflow:clip;white-space:nowrap}
+/* kolom nama menyusut dan tidak boleh menimpa angka */
+.lbr .lc2,.lvr-h .lc2,.rcr-h .lc2{overflow:visible}
+/* role tidak kepotong: ribbon dikecilkan supaya muat di sebelah angka */
+.lbr .rbw,.lvr .rbw,.rcr .rbw{zoom:.74}
+.lbr .rn,.lvr .rn,.rcr .rn{width:24px}
+.lbr,.lvr-h,.rcr-h{gap:8px}
+.lbr .ct,.lvr-lv,.rcr-v{padding:4px 10px}
+.rcr-v b{font-size:18px}.lvr-lv b{font-size:21px}.lbr .ct b{font-size:15px}
+.lbr .ct,.lvr-lv,.rcr-v{margin-left:auto}
+
+/* 3) hapus semua border/garis rank dan tingkat di kartu leaderboard */
+.lbr,.lbr.me,.lvr,.lvr.me,.lvr.t-legend,.rcr,.rcr.me,.rcr.r1,.rcr.r2,.rcr.r3{box-shadow:none!important}
+.lvr::before,.rcr::before{display:none}
+.rcr.r1{background:var(--chip)}
+
+/* 4) hanya border avatar custom yang sedang dipakai; tanpa ring role/rank bawaan */
+.lbl .av[class*="ring-"],.podium .av[class*="ring-"]{box-shadow:none}
+.podium .ring{background:none;padding:0;box-shadow:none}
+.podium .ring .av{border:0}
+
+/* nama custom (warna + animasi) di leaderboard: tidak dipotong efeknya */
+.lbl .nm .display-tag,.podium .pn .display-tag{max-width:100%}
+.lbl .nm,.podium .pn{text-overflow:clip}

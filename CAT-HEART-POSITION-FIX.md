@@ -1,0 +1,1 @@
+V10: Memperbaiki posisi Violet Chess dan Frost Chess agar sama dengan Cat Heart. Penyebab: CSS transform:translateZ(0) menimpa translate(-50%,-50%) sehingga frame melayang. Skala tetap 1.34, foto/avatar dan nametag tidak diubah.

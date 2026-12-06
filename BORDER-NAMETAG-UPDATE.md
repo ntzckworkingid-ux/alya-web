@@ -1,0 +1,1 @@
+Added Violet Chess and Frost Chess avatar frames at scale 1.34; Pink Lily and Blue Bow nametags. Original user artwork preserved with transparent backgrounds. Existing selectable border effects remain available. No Firestore rules changes required for these IDs.

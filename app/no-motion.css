@@ -1,0 +1,6 @@
+/* Semua animasi dimatikan, kecuali: border avatar (.avw), animasi Beranda (.is-home, header Beranda), animasi gacha (.gx), animasi scroll halaman depan (.lp-page, V54), indikator memuat (spinner, skeleton, layar boot). */
+*:not(.is-home):not(.is-home *):not(.lp-page):not(.lp-page *):not(.vc):not(.vc *):not(.vc-dock):not(.vc-dock *):not(#boot):not(#boot *):not(.aw-spin):not(.aw-ring):not(.pl-spin):not(.bsk):not(.bsk *):not(.sk):not(.mu-row.sk):not(.mu-row.sk *):not(.aw-play):not(.avw):not(.avw *):not(.gx):not(.gx *),
+*:not(.is-home):not(.is-home *):not(.lp-page):not(.lp-page *):not(.vc):not(.vc *):not(.vc-dock):not(.vc-dock *):not(#boot):not(#boot *):not(.aw-ring):not(.aw-play):not(.avw):not(.avw *):not(.gx):not(.gx *):not(.mu-row.sk)::before,
+*:not(.is-home):not(.is-home *):not(.lp-page):not(.lp-page *):not(.vc):not(.vc *):not(.vc-dock):not(.vc-dock *):not(#boot):not(#boot *):not(.aw-ring):not(.aw-play):not(.avw):not(.avw *):not(.gx):not(.gx *):not(.mu-row.sk)::after{
+  animation:none!important;transition:none!important;scroll-behavior:auto!important;
+}

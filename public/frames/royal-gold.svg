@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#f7c948"/><stop offset=".65" stop-color="#b8791a"/><stop offset="1" stop-color="#ffe27a"/></linearGradient>
+<linearGradient id="g2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".5" stop-color="#d49a24"/><stop offset="1" stop-color="#fff0b8"/></linearGradient>
+<radialGradient id="r"><stop offset="0" stop-color="#ff9ab0"/><stop offset="1" stop-color="#c2123f"/></radialGradient>
+<radialGradient id="b"><stop offset="0" stop-color="#b6ecff"/><stop offset="1" stop-color="#1b6fd1"/></radialGradient>
+</defs>
+<circle cx="50" cy="50" r="46.5" fill="none" stroke="url(#g)" stroke-width="3.4"/>
+<circle cx="50" cy="50" r="42" fill="none" stroke="url(#g2)" stroke-width="1.4" stroke-dasharray="1.2 2.6" stroke-linecap="round"/>
+<circle cx="50" cy="50" r="37.6" fill="none" stroke="url(#g)" stroke-width="2.6"/>
+<circle cx="50" cy="50" r="36.1" fill="none" stroke="#6b4208" stroke-opacity=".55" stroke-width=".6"/>
+<g id="gem"><path d="M50 2.6 L55.4 8.6 L50 14.6 L44.6 8.6 Z" fill="url(#r)" stroke="url(#g)" stroke-width="1.2"/><path d="M50 4.6 L52.6 8.6 L50 6.8 Z" fill="#fff" fill-opacity=".7"/></g>
+<use href="#gem" transform="rotate(180 50 50)"/>
+<g transform="rotate(90 50 50)"><path d="M50 2.6 L55.4 8.6 L50 14.6 L44.6 8.6 Z" fill="url(#b)" stroke="url(#g)" stroke-width="1.2"/></g>
+<g transform="rotate(-90 50 50)"><path d="M50 2.6 L55.4 8.6 L50 14.6 L44.6 8.6 Z" fill="url(#b)" stroke="url(#g)" stroke-width="1.2"/></g>
+<path d="M39 3.4 L43 -0.2 L46.4 3 L50 -1.6 L53.6 3 L57 -0.2 L61 3.4 L59.6 6 L40.4 6 Z" fill="url(#g)" stroke="#8a5a10" stroke-width=".5" transform="translate(0 1.4)"/>
+<circle cx="50" cy="1.2" r="1.1" fill="#fff"/>
+</svg>

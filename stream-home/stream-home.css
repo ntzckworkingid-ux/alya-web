@@ -1,0 +1,172 @@
+/* Beranda Stream bergaya referensi. Warna dasar memakai token tema (--ink, --soft, --tag, --line, --pill),
+   jadi ikut mode terang / gelap. Warna tetap hanya untuk emas peringkat 1, lencana status, dan jenis tontonan. */
+
+.sx-head,.sx-car,.sx-cb,.sx-sec{--sx-gold:#f5a524;--sx-hot:#ff5a1f;--sx-card:var(--pill);--sx-edge:var(--line)}
+body.dark .sx-head,body.dark .sx-car,body.dark .sx-cb,body.dark .sx-sec{--sx-card:rgba(30,24,38,.72)}
+
+/* ---------- kepala ---------- */
+.sx-head{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:2px 0}
+.sx-me{flex:none;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:none;display:grid;place-items:center;cursor:pointer}
+.sx-me .av{box-shadow:0 0 0 2px var(--sx-edge)}
+.sx-hi{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.sx-hi small{white-space:nowrap;font:600 14px/1.2 Nunito,system-ui,sans-serif;color:var(--soft);letter-spacing:.02em}
+.sx-hi strong{display:flex;align-items:center;gap:6px;font:700 20px/1.2 "Bricolage Grotesque",sans-serif;color:var(--ink);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sx-ok{flex:none;display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#2fb457;color:#fff}
+.sx-acts{flex:none;display:flex;align-items:center;gap:2px;padding:4px 6px;border-radius:999px;background:var(--sx-card);box-shadow:inset 0 0 0 1px var(--sx-edge)}
+.sx-ib{position:relative;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:none;color:var(--tag);cursor:pointer}
+.sx-ib:active{transform:scale(.92)}
+.sx-ib:focus-visible,.sx-me:focus-visible,.sx-cb-main:focus-visible,.sx-rc:focus-visible,.sx-ec:focus-visible,.sx-more:focus-visible,.tb-r:focus-visible,.tb-s:focus-visible,.tb-title:focus-visible,.sx-d:focus-visible{outline:3px solid var(--lil);outline-offset:2px}
+.sx-dot{position:absolute;top:7px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--sx-hot);box-shadow:0 0 0 2px var(--bg)}
+@media (max-width:370px){.sx-acts{gap:0;padding:3px 4px}.sx-ib{width:34px;height:34px}.sx-hi strong{font-size:18px}}
+
+/* ---------- carousel ---------- */
+.sx-car{margin:0 0 14px}
+.sx-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin:0 -2px;padding:0 2px}
+.sx-track::-webkit-scrollbar{display:none}
+.sx-slide{flex:0 0 100%;min-width:0;scroll-snap-align:center}
+.sx-slide>.gcb{margin:0}
+.sx-dots{display:flex;justify-content:center;gap:6px;margin-top:12px}
+.sx-d{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:var(--line);cursor:pointer;transition:width .25s var(--out-expo),background .25s}
+.sx-d.on{width:30px;background:var(--sx-hot)}
+@media (prefers-reduced-motion:reduce){.sx-d{transition:none}}
+
+/* ---------- kartu Top Penonton ---------- */
+.tb{padding:16px 14px 14px;border-radius:24px;background:var(--sx-card);box-shadow:inset 0 0 0 1px var(--sx-edge);min-height:100%}
+.tb-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tb-title{display:inline-flex;align-items:center;gap:2px;flex:0 1 auto;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;min-width:0}
+.tb-title b{font:700 19px/1.2 "Bricolage Grotesque",sans-serif;white-space:nowrap}
+.tb-seg{display:flex;gap:0;padding:3px;border-radius:999px;background:var(--chip);flex:none}
+.tb-t{padding:7px 9px;border:0;border-radius:999px;background:none;color:var(--soft);font:700 12.5px/1 Nunito,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.tb-t.on{background:var(--ink);color:var(--bg)}
+body.dark .tb-t.on{background:#fff;color:#1b1424}
+.tb-t:focus-visible{outline:3px solid var(--lil);outline-offset:1px}
+.tb-pod{display:flex;align-items:flex-end;justify-content:center;gap:clamp(22px,9vw,54px);margin:16px 0 12px;min-height:128px}
+.tb-s{position:relative;display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer}
+.tb-s.vac{cursor:default}
+.tb-ring{position:relative;display:grid;place-items:center;border-radius:50%;box-shadow:0 0 0 3px var(--sx-edge)}
+.tb-s.s1 .tb-ring{width:100px;height:100px;box-shadow:0 0 0 4px var(--sx-gold),0 8px 26px rgba(245,165,36,.32)}
+.tb-s.s2 .tb-ring,.tb-s.s3 .tb-ring{width:64px;height:64px;margin-bottom:12px}
+.tb-s.s2 .tb-ring{box-shadow:0 0 0 2px #cfd3dc}
+.tb-s.s3 .tb-ring{box-shadow:0 0 0 2px #d99a62}
+.tb-s.vac .tb-ring{background:var(--chip)}
+.tb-ring .av{box-shadow:none}
+.tb-rk{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);min-width:42px;padding:3px 10px;border-radius:99px;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--sx-edge);color:var(--ink);font:800 13px/1.2 Nunito,sans-serif;text-align:center}
+.tb-s.s1 .tb-rk{box-shadow:inset 0 0 0 1.5px var(--sx-gold);color:var(--sx-gold);font-size:15px;bottom:-14px}
+.tb-rows{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:20px -14px 0;padding:2px 14px}
+.tb-rows::-webkit-scrollbar{display:none}
+.tb-r{flex:0 0 auto;max-width:78%;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 12px;border:0;border-radius:999px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--sx-edge);color:var(--ink);cursor:pointer;scroll-snap-align:start}
+.tb-r.me{box-shadow:inset 0 0 0 2px var(--tag)}
+.tb-n{font:800 15px/1 Nunito,sans-serif;color:var(--sx-gold)}
+.tb-r:not(.r1) .tb-n{color:var(--soft)}
+.tb-nm{min-width:0;max-width:120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:700 14px/1.2 Nunito,sans-serif}
+.tb-v{flex:none;display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--ink);color:var(--bg)}
+.tb-val{font:800 15px/1 Nunito,sans-serif;white-space:nowrap}
+.tb-empty{margin:18px 4px 6px;text-align:center;color:var(--soft);font:600 14px/1.4 Nunito,sans-serif}
+
+/* ---------- Chat Global ---------- */
+.sx-cb{position:relative;margin:26px 0 22px}
+.sx-cb-lab{position:absolute;left:34px;top:-25px;display:inline-flex;align-items:center;gap:7px;padding:5px 16px 8px;border-radius:14px 14px 0 0;background:var(--sx-card);border:1px solid var(--sx-edge);border-bottom:0;color:var(--sx-hot);font:700 15px/1.2 Nunito,sans-serif}
+.sx-cb-main{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px 12px 14px;border:0;border-radius:999px;background:var(--sx-card);box-shadow:inset 0 0 0 1px var(--sx-edge);color:var(--ink);text-align:left;cursor:pointer}
+.sx-cb-main>svg{flex:none;color:var(--sx-hot)}
+.sx-cb-av{flex:none;display:grid;place-items:center;width:38px;height:38px}
+.sx-cb-body{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px}
+.sx-cb-body strong{flex:0 1 auto;min-width:0;max-width:55%;display:inline-flex;align-items:center;gap:6px;font:700 17px/1.2 "Bricolage Grotesque",sans-serif}
+.sx-cb-nm{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sx-cb-tx{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--soft);font:600 15px/1.2 Nunito,sans-serif}
+
+/* ---------- judul bagian ---------- */
+.sx-sec{margin:0 0 26px}
+.sx-sh{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.sx-sh h3{flex:1;min-width:0;margin:0;font:700 22px/1.2 "Bricolage Grotesque",sans-serif;color:var(--ink);letter-spacing:-.01em}
+.sx-sh-ic{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#2fb457;color:#fff}
+.sx-sh-ic.warn{border-radius:8px;background:var(--sx-gold);font:800 15px/1 Nunito,sans-serif}
+.sx-more{flex:none;display:inline-flex;align-items:center;gap:2px;padding:4px 0;border:0;background:none;color:var(--ink);font:600 15px/1.2 Nunito,sans-serif;cursor:pointer}
+.sx-more svg{opacity:.7}
+
+/* ---------- Lanjutkan Nonton ---------- */
+.sx-rrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+.sx-rrow::-webkit-scrollbar{display:none}
+.sx-rc{position:relative;flex:0 0 min(272px,62vw);aspect-ratio:16/9;padding:0;border:0;border-radius:18px;overflow:hidden;background:var(--chip);color:#fff;text-align:left;cursor:pointer;scroll-snap-align:start;isolation:isolate}
+.sx-rc:active{transform:scale(.98)}
+.sx-rc-art,.sx-rc-art .anime-poster{position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:0;z-index:-2}
+.sx-rc-art img,.sx-rc-art .anime-placeholder{width:100%;height:100%;object-fit:cover;object-position:center 22%;border-radius:0}
+.sx-rc-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,0) 38%,rgba(0,0,0,.78) 100%)}
+.sx-kind{position:absolute;left:10px;top:10px;padding:7px 15px;border-radius:99px;background:#ef5b5b;color:#fff;font:700 15px/1 Nunito,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.sx-kind.k-anime{background:#7c4dff}.sx-kind.k-drakor{background:#e0457b}
+.sx-left{position:absolute;right:10px;top:10px;padding:7px 12px;border-radius:99px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);color:#fff;font:700 14px/1 Nunito,sans-serif}
+.sx-rc-play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.42);backdrop-filter:blur(4px)}
+.sx-rc-tx{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:1px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.sx-rc-tx small{font:700 16px/1.2 Nunito,sans-serif}
+.sx-rc-tx strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:700 19px/1.25 "Bricolage Grotesque",sans-serif}
+.sx-rc-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.28)}
+.sx-rc-bar i{display:block;height:100%;background:var(--sx-hot);border-radius:0 3px 3px 0}
+
+/* ---------- Episode Terbaru ---------- */
+.sx-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
+.sx-ec{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
+.sx-ec:active{transform:scale(.97)}
+.sx-ec-art{position:relative;display:block;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--chip)}
+.sx-ec-art .anime-poster{display:block;width:100%;height:100%;border-radius:0}
+.sx-ec-art img,.sx-ec-art .anime-placeholder{width:100%;height:100%;object-fit:cover;border-radius:0}
+.sx-score{position:absolute;right:0;top:0;display:inline-flex;align-items:center;gap:4px;padding:6px 9px 7px 10px;border-radius:0 0 0 14px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);color:#fff;font:700 15px/1 Nunito,sans-serif}
+.sx-score svg{color:var(--sx-gold)}
+.sx-upd{position:absolute;left:6px;bottom:6px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;padding:5px 8px;border-radius:99px;background:linear-gradient(135deg,#ff7a1a,#e8381b);color:#fff;font:800 11px/1 Nunito,sans-serif;box-shadow:0 3px 10px rgba(232,56,27,.4);white-space:nowrap}
+.sx-ec-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-height:20px}
+.sx-ec-meta b{font:800 18px/1.1 "Bricolage Grotesque",sans-serif}
+.sx-ec-meta span{color:var(--soft);font:600 12.5px/1.2 Nunito,sans-serif}
+.sx-ec-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:600 14px/1.3 "Bricolage Grotesque",sans-serif}
+@media (max-width:370px){.sx-upd{font-size:10px;padding:4px 7px}.sx-ec-meta b{font-size:16px}}
+
+/* Riwayat nonton (sheet "Lihat History") */
+.sx-hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.sx-hist .sx-rc{flex:none;width:100%}
+.sx-hist-h{margin:0 0 14px;font:700 22px "Bricolage Grotesque",sans-serif}
+
+/* ---------- slide anime / donghua update ---------- */
+.sx-ub{position:relative;display:block;width:100%;height:100%;min-height:236px;padding:0;border:0;border-radius:24px;overflow:hidden;background:#1b1424;color:#fff;text-align:left;cursor:pointer;isolation:isolate}
+.sx-ub-bg,.sx-ub-bg .anime-poster{position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:0;z-index:-2}
+.sx-ub-bg img,.sx-ub-bg .anime-placeholder{width:100%;height:100%;object-fit:cover;border-radius:0;filter:blur(22px) saturate(1.5) brightness(.75);transform:scale(1.35)}
+.sx-ub-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(14,10,22,.78) 0%,rgba(14,10,22,.45) 55%,rgba(14,10,22,.15) 100%),radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.14),transparent 55%)}
+.sx-ub-info{position:absolute;left:18px;top:18px;bottom:18px;width:calc(100% - 156px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.sx-ub-info .sx-kind{position:static;padding:6px 13px;font-size:13px}
+.sx-ub-info strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:700 22px/1.2 "Bricolage Grotesque",sans-serif;letter-spacing:-.01em}
+.sx-ub-meta{display:flex;flex-direction:column;gap:1px}
+.sx-ub-meta b{font:800 15px/1.2 Nunito,sans-serif;color:#ffd27a}
+.sx-ub-meta small{font:600 13px/1.2 Nunito,sans-serif;opacity:.85}
+.sx-ub-btn{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:9px 18px;border-radius:99px;background:#fff;color:#1b1424;font:800 14px/1 Nunito,sans-serif;text-shadow:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.sx-ub-card{position:absolute;right:18px;top:50%;width:112px;aspect-ratio:3/4.2;transform:translateY(-50%) rotate(4deg);border-radius:14px;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.35)}
+.sx-ub-card .anime-poster{display:block;width:100%;height:100%;border-radius:0}
+.sx-ub-card img,.sx-ub-card .anime-placeholder{width:100%;height:100%;object-fit:cover;border-radius:0}
+.sx-ub-card .sx-upd{left:auto;right:0;top:0;bottom:auto;border-radius:0 0 0 12px;padding:5px 9px;font-size:11px}
+.sx-ub:active .sx-ub-card{transform:translateY(-50%) rotate(2deg) scale(.97)}
+.sx-ub:focus-visible{outline:3px solid var(--lil);outline-offset:2px}
+@media (max-width:370px){.sx-ub-card{width:92px}.sx-ub-info{width:calc(100% - 128px)}.sx-ub-info strong{font-size:19px}}
+
+/* ---------- leaderboard: warna per jenis, podium bertingkat ---------- */
+.tb{--tb-a:#7c4dff;--tb-b:#ff8fc2;position:relative;overflow:hidden;background:linear-gradient(165deg,color-mix(in srgb,var(--tb-a) 20%,transparent),color-mix(in srgb,var(--tb-b) 12%,transparent) 55%,transparent 100%),var(--sx-card)}
+.tb-level{--tb-a:#ff7a1a;--tb-b:#ffb347}
+.tb-rich{--tb-a:#18b26b;--tb-b:#f5c542}
+.tb::before{content:"";position:absolute;left:50%;top:44px;width:260px;height:260px;transform:translateX(-50%);background:radial-gradient(circle,color-mix(in srgb,var(--sx-gold) 38%,transparent),transparent 65%);pointer-events:none;z-index:0}
+.tb>*{position:relative;z-index:1}
+.tb-pod{align-items:flex-end;gap:8px;margin:6px 0 4px;min-height:0}
+.tb-s{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0}
+.tb-s.s1{order:0;flex-basis:36%}
+.tb-crown{color:var(--sx-gold);filter:drop-shadow(0 3px 6px rgba(245,165,36,.55));margin-bottom:-6px;animation:tb-bob 2.6s ease-in-out infinite}
+@keyframes tb-bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.tb-crown{animation:none}}
+.tb-s.s2 .tb-ring,.tb-s.s3 .tb-ring{width:64px;height:64px;margin:0}
+.tb-s.s1 .tb-ring{width:92px;height:92px}
+.tb-s.s2 .tb-ring{box-shadow:0 0 0 3px #d5dae3,0 6px 16px rgba(120,130,150,.35)}
+.tb-s.s3 .tb-ring{box-shadow:0 0 0 3px #db9a5c,0 6px 16px rgba(190,120,60,.35)}
+.tb-s.s1 .tb-ring{box-shadow:0 0 0 4px var(--sx-gold),0 10px 28px rgba(245,165,36,.45)}
+.tb-pn{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:4px;color:var(--ink);font:700 14px/1.2 Nunito,sans-serif}
+.tb-pv{padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--tb-a) 16%,transparent);color:var(--ink);font:800 13px/1.3 Nunito,sans-serif;white-space:nowrap}
+.tb-s.s1 .tb-pv{background:linear-gradient(135deg,var(--sx-gold),#ffcf5a);color:#4a2f00}
+.tb-ped{display:grid;place-items:center;width:100%;margin-top:6px;border-radius:12px 12px 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--tb-a) 34%,transparent),color-mix(in srgb,var(--tb-a) 6%,transparent))}
+.tb-ped b{font:800 26px/1 "Bricolage Grotesque",sans-serif;color:color-mix(in srgb,var(--ink) 55%,transparent)}
+.tb-s.s1 .tb-ped{height:58px}.tb-s.s2 .tb-ped{height:40px}.tb-s.s3 .tb-ped{height:28px}
+.tb-s.s1 .tb-ped b{color:var(--sx-gold);font-size:32px}
+.tb-s.vac .tb-ring{background:var(--chip);box-shadow:0 0 0 2px var(--sx-edge)}
+.tb-rows{margin:10px -14px 0}
+.tb-r.me{background:color-mix(in srgb,var(--tb-a) 22%,transparent)}
+.tb-n,.tb-r:not(.r1) .tb-n{color:var(--tb-a)}

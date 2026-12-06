@@ -1,0 +1,1 @@
+Taruh gambar sambutan 16:9 di sini (mis. welcome.jpg, goodbye.jpg), lalu isi bot.welcomeBg di lib/setting.js dengan "/bot/welcome.jpg".

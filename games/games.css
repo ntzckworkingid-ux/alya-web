@@ -1,0 +1,157 @@
+/* Arena Game Alya Community (gaya Aktivitas Discord, ringan 60fps, responsif HP & desktop) */
+.gm{
+  --gm-bg:var(--bg);
+  --gm-card:var(--in);
+  --gm-line:var(--line);
+  --gm-ink:var(--ink);
+  --gm-soft:var(--soft);
+  --gm-acc:#5865f2;
+  --gm-ok:#16a34a;
+  --gm-warn:#d97706;
+  --gm-red:#dc2626;
+  display:flex;flex-direction:column;gap:16px;padding:4px 0 28px;color:var(--gm-ink);
+  font:500 14.5px/1.45 Nunito,system-ui,sans-serif;max-width:1080px;margin:0 auto;width:100%;
+}
+.gm *{box-sizing:border-box}
+.gm h2,.gm h3,.gm h4{font-family:"Bricolage Grotesque",Nunito,system-ui,sans-serif;text-wrap:balance}
+.gm button{cursor:pointer;font-family:inherit}
+.gm .gm-mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+
+/* Header & navigasi sub-game */
+.gm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:16px;background:var(--gm-card);border:1px solid var(--gm-line)}
+.gm-head-l{display:flex;align-items:center;gap:12px;min-width:0}
+.gm-head-l h2{font-size:20px;font-weight:800;margin:0;line-height:1.15}
+.gm-head-l p{margin:2px 0 0;font-size:13px;color:var(--gm-soft)}
+.gm-head-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.gm-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border-radius:10px;border:1px solid var(--gm-line);background:var(--gm-card);color:var(--gm-ink);font:700 13.5px "Bricolage Grotesque",sans-serif;white-space:nowrap;transition:transform .14s ease,background .14s ease,border-color .14s ease}
+.gm-btn:hover{border-color:var(--gm-acc)}
+.gm-btn:active{transform:scale(.97)}
+.gm-btn.pri{background:var(--gm-acc);border-color:var(--gm-acc);color:#fff}
+.gm-btn.pri:hover{filter:brightness(1.08)}
+.gm-btn.ok{background:var(--gm-ok);border-color:var(--gm-ok);color:#fff}
+.gm-btn.warn{background:var(--gm-warn);border-color:var(--gm-warn);color:#fff}
+.gm-btn.danger{color:var(--gm-red);border-color:rgba(220,38,38,.35)}
+.gm-btn.sm{padding:6px 11px;font-size:12.5px;border-radius:8px}
+.gm-btn:disabled{opacity:.48;cursor:not-allowed;transform:none}
+
+/* Kisi kartu game lobi */
+.gm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.gm-card{display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:16px;background:var(--gm-card);border:1px solid var(--gm-line);text-align:left;transition:transform .16s ease,border-color .16s ease}
+.gm-card:hover{transform:translateY(-2px);border-color:var(--gm-acc)}
+.gm-card-top{display:flex;align-items:center;gap:12px}
+.gm-card-ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none;font-weight:800;font-size:20px}
+.gm-card h3{font-size:17px;font-weight:800;margin:0}
+.gm-card-meta{font-size:12px;color:var(--gm-soft)}
+.gm-card p{margin:0;font-size:13.5px;color:var(--gm-soft);line-height:1.45;flex:1}
+.gm-card-foot{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--gm-line);font-size:12.5px;font-weight:700;color:var(--gm-acc)}
+
+/* Bar Room Multiplayer */
+.gm-roombar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border-radius:14px;background:var(--gm-card);border:1px solid var(--gm-line)}
+.gm-roombar input{flex:1;min-width:150px;max-width:220px;padding:8px 12px;border-radius:9px;border:1px solid var(--gm-line);background:var(--chip);color:var(--gm-ink);font:700 13.5px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em}
+.gm-rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.gm-room-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:var(--gm-card);border:1px solid var(--gm-line)}
+.gm-room-item b{display:block;font-size:14px}
+.gm-room-item small{color:var(--gm-soft);font-size:12px}
+
+/* Panel Game Aktif */
+.gm-stage{padding:18px;border-radius:16px;background:var(--gm-card);border:1px solid var(--gm-line);display:flex;flex-direction:column;gap:14px}
+.gm-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--gm-line)}
+.gm-bar-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--gm-soft)}
+.gm-bar-info strong{color:var(--gm-ink);font-size:15px}
+.gm-status{padding:10px 14px;border-radius:10px;background:var(--chip);font-size:13.5px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* ---------- 1. UNO ---------- */
+.uno-table{background:#0f5132;color:#f8fafc;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:16px;min-height:420px}
+.uno-opps{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.uno-opp{padding:8px 14px;border-radius:10px;background:rgba(15,23,42,.45);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;gap:10px;font-size:13px}
+.uno-opp.turn{border-color:#fbbf24;box-shadow:0 0 0 2px rgba(251,191,36,.35)}
+.uno-center{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;padding:12px 0}
+.uno-pile{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.8)}
+.uno-card{width:76px;height:112px;border-radius:12px;border:3px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:26px;color:#fff;position:relative;box-shadow:0 8px 18px -8px rgba(0,0,0,.55);transition:transform .14s ease,opacity .14s ease;flex:none;user-select:none}
+.uno-card small{position:absolute;top:5px;left:7px;font-size:11px;opacity:.92}
+.uno-card.c-red{background:#dc2626}.uno-card.c-blue{background:#2563eb}.uno-card.c-green{background:#16a34a}.uno-card.c-yellow{background:#d97706}.uno-card.c-wild{background:linear-gradient(135deg,#dc2626 25%,#2563eb 25% 50%,#16a34a 50% 75%,#d97706 75%)}
+.uno-card.back{background:#1e293b;color:#f8fafc;font-size:16px;letter-spacing:.08em}
+.uno-card.playable{cursor:pointer;box-shadow:0 0 0 3px #fde047,0 10px 20px -6px rgba(0,0,0,.6)}
+.uno-card.playable:hover{transform:translateY(-8px)}
+.uno-card.dim{opacity:.48;cursor:not-allowed}
+.uno-hand{display:flex;gap:8px;overflow-x:auto;padding:12px 4px 6px;justify-content:safe center}
+.uno-color-pick{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px;border-radius:10px;background:rgba(15,23,42,.7)}
+.uno-cbtn{padding:8px 14px;border-radius:8px;border:2px solid #fff;color:#fff;font-weight:800;font-size:13px}
+
+/* ---------- 2. CATUR ---------- */
+.ch-wrap{display:grid;grid-template-columns:minmax(0,480px) minmax(220px,1fr);gap:18px;align-items:start}
+.ch-board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1/1;border-radius:10px;overflow:hidden;border:3px solid #3e2723;box-shadow:0 12px 28px -14px rgba(0,0,0,.45)}
+.ch-sq{position:relative;display:grid;place-items:center;border:0;padding:0;font-size:clamp(22px,4vw,38px);line-height:1;user-select:none;transition:background .1s}
+.ch-sq.light{background:#f3e5cb;color:#1c1917}
+.ch-sq.dark{background:#9c6b43;color:#1c1917}
+.ch-sq.sel{background:#facc15!important}
+.ch-sq.last{box-shadow:inset 0 0 0 3px rgba(59,130,246,.7)}
+.ch-sq.chk{background:#ef4444!important}
+.ch-sq.can::after{content:"";width:28%;height:28%;border-radius:50%;background:rgba(15,23,42,.38);position:absolute;pointer-events:none}
+.ch-sq.can.occ::after{width:84%;height:84%;background:none;border:4px solid rgba(220,38,38,.7)}
+.ch-piece-w{color:#ffffff;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 1px #000}
+.ch-piece-b{color:#111827;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.ch-side{display:flex;flex-direction:column;gap:12px}
+.ch-moves{max-height:220px;overflow-y:auto;padding:10px;border-radius:10px;background:var(--chip);font-family:"JetBrains Mono",monospace;font-size:12.5px;display:grid;grid-template-columns:repeat(2,1fr);gap:4px 10px}
+.ch-caps{min-height:26px;font-size:18px;letter-spacing:1px}
+
+/* ---------- 3. TEBAK KATA ---------- */
+.wd-word{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:16px 8px}
+.wd-slot{width:42px;height:50px;border-radius:10px;border:2px solid var(--gm-line);background:var(--chip);display:grid;place-items:center;font:800 22px "Bricolage Grotesque",sans-serif;text-transform:uppercase}
+.wd-slot.rev{border-color:var(--gm-acc);background:rgba(88,101,242,.12)}
+.wd-keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(38px,1fr));gap:6px;max-width:560px;margin:0 auto;width:100%}
+.wd-key{height:44px;border-radius:9px;border:1px solid var(--gm-line);background:var(--gm-card);color:var(--gm-ink);font:800 15px "Bricolage Grotesque",sans-serif}
+.wd-key:hover:not(:disabled){border-color:var(--gm-acc)}
+.wd-key.hit{background:#16a34a;border-color:#16a34a;color:#fff}
+.wd-key.miss{background:rgba(220,38,38,.18);border-color:rgba(220,38,38,.35);color:var(--gm-soft);opacity:.55}
+
+/* ---------- 4. TEBAK GAMBAR ---------- */
+.dr-wrap{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;align-items:start}
+.dr-canvas-box{display:flex;flex-direction:column;gap:10px}
+.dr-canvas{width:100%;aspect-ratio:4/3;background:#ffffff;border-radius:12px;border:1px solid var(--gm-line);touch-action:none;cursor:crosshair;display:block}
+.dr-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dr-swatch{width:28px;height:28px;border-radius:50%;border:2px solid transparent}
+.dr-swatch.on{border-color:var(--gm-ink);transform:scale(1.12)}
+.dr-chat{display:flex;flex-direction:column;gap:8px;height:100%}
+.dr-log{flex:1;min-height:200px;max-height:280px;overflow-y:auto;padding:10px;border-radius:10px;background:var(--chip);display:flex;flex-direction:column;gap:6px;font-size:13px}
+.dr-log .ok{color:#16a34a;font-weight:800}
+.dr-form{display:flex;gap:6px}
+.dr-form input{flex:1;padding:9px 12px;border-radius:9px;border:1px solid var(--gm-line);background:var(--chip);color:var(--gm-ink);font-size:14px}
+
+/* ---------- 5. UNDERGROUND RACING (NFSU2-INSPIRED) ---------- */
+.rc-garage{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.rc-car-opt{padding:11px 12px;border-radius:11px;border:1px solid var(--gm-line);background:var(--chip);text-align:left;display:flex;flex-direction:column;gap:4px}
+.rc-car-opt.on{border-color:#38bdf8;box-shadow:0 0 0 2px rgba(56,189,248,.3)}
+.rc-car-bar{height:6px;border-radius:4px;width:100%}
+.rc-hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rc-stat{padding:10px 12px;border-radius:10px;background:#0f172a;color:#f8fafc;border:1px solid #1e293b}
+.rc-stat small{display:block;font-size:11px;color:#94a3b8}
+.rc-stat b{font:800 18px "JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.rc-canvas{width:100%;max-height:430px;aspect-ratio:16/10;border-radius:12px;background:#090d1a;display:block;border:1px solid #1e293b;touch-action:none}
+.rc-touch{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:10px}
+.rc-tbtn{height:52px;border-radius:12px;border:1px solid var(--gm-line);background:#1e293b;color:#f8fafc;font:800 15px "Bricolage Grotesque",sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.rc-tbtn.nos{background:#0284c7;border-color:#38bdf8}
+.rc-tbtn:active{transform:scale(.96)}
+.rc-lb{display:flex;flex-direction:column;gap:6px}
+.rc-lb-row{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:9px;background:var(--chip);font-size:13px}
+
+/* ---------- 6. CEK KHODAM ---------- */
+.kh-form{display:flex;gap:8px;flex-wrap:wrap}
+.kh-form input{flex:1;min-width:190px;padding:11px 14px;border-radius:11px;border:1px solid var(--gm-line);background:var(--chip);color:var(--gm-ink);font-size:15px}
+.kh-res{padding:22px;border-radius:14px;background:linear-gradient(160deg,#1e1b4b,#312e81 55%,#1e293b);color:#f8fafc;display:flex;flex-direction:column;gap:10px;text-align:center;border:1px solid rgba(255,255,255,.15)}
+.kh-res h3{font-size:clamp(24px,4vw,34px);margin:4px 0;line-height:1.1}
+.kh-res p{margin:0 auto;max-width:46ch;color:#e2e8f0;font-size:15px}
+.kh-meta{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;font-size:13px;color:#cbd5e1;padding-top:6px}
+.kh-acts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.kh-members{display:flex;gap:6px;flex-wrap:wrap}
+
+@media (max-width:860px){
+  .gm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ch-wrap,.dr-wrap{grid-template-columns:1fr}
+  .rc-hud{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:520px){
+  .gm-grid{grid-template-columns:1fr}
+  .uno-card{width:64px;height:96px;font-size:21px}
+}

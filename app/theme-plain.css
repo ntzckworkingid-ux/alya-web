@@ -1,0 +1,40 @@
+/* Tema aplikasi gaya WhatsApp: putih polos dan hitam polos. Dipilih di Pengaturan > Tampilan > Tema aplikasi. */
+html body.theme-white,html body.theme-black{
+  --pink:#00a884;--lil:#25d366;--sky:#53bdeb;--tag:#00a884;--tag-bg:rgba(0,168,132,.14);--mention:#00a884;--danger:#ea0038;
+  --doodle:transparent;--doodle-img:none;
+}
+html body.theme-white{
+  --ink:#111b21;--soft:#667781;
+  --bg:#ffffff;--bg1:#ffffff;--bg2:#ffffff;--bg3:#ffffff;
+  --in:#ffffff;--out:#d9fdd3;
+  --glass:#ffffff;--bar:#ffffff;--glass-pop:#ffffff;--pill:#f0f2f5;--sheet:#ffffff;
+  --hi:rgba(0,0,0,.04);--lo:rgba(0,0,0,.02);--shadow:rgba(11,20,26,.18);
+  --chip:#f0f2f5;--line:#e9edef;color-scheme:light;
+}
+html body.theme-black{
+  --ink:#e9edef;--soft:#8696a0;
+  --bg:#000000;--bg1:#000000;--bg2:#000000;--bg3:#000000;
+  --in:#1f2c34;--out:#005c4b;
+  --glass:#000000;--bar:#0b0b0b;--glass-pop:#141414;--pill:#1a1a1a;--sheet:#000000;
+  --hi:rgba(255,255,255,.06);--lo:rgba(255,255,255,.03);--shadow:rgba(0,0,0,.9);
+  --chip:#161616;--line:#222b30;color-scheme:dark;
+}
+/* polos: tanpa kaca, kilau, dan pola latar */
+html body.theme-white *,html body.theme-black *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body.theme-white .lq::after,html body.theme-black .lq::after,
+html body.theme-white .lq::before,html body.theme-black .lq::before{display:none!important}
+html body.theme-white,html body.theme-black{background:var(--bg)!important}
+html body.theme-white #app .wa-inbox,html body.theme-white #app .wa-panel,
+html body.theme-black #app .wa-inbox,html body.theme-black #app .wa-panel{background:var(--bg)!important}
+html body.theme-white .sheet,html body.theme-black .sheet{background:var(--sheet)!important}
+html body.theme-white .btn.pri,html body.theme-black .btn.pri{background:#00a884!important;color:#fff!important;border-color:transparent!important}
+
+/* pemilih tema */
+.theme-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}
+.theme-opt{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 6px;border-radius:16px;border:2px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;cursor:pointer}
+.theme-opt.on{border-color:#00a884}
+.theme-opt b{font:600 12px "Bricolage Grotesque",Nunito,sans-serif}
+.theme-sw{width:38px;height:38px;border-radius:50%;border:1px solid var(--line)}
+.theme-opt.t-def .theme-sw{background:linear-gradient(135deg,#ffe3ef,#ebdfff)}
+.theme-opt.t-white .theme-sw{background:#fff}
+.theme-opt.t-black .theme-sw{background:#000;border-color:#444}

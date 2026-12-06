@@ -1,0 +1,211 @@
+/* Gacha kartu anime: banner Stream, animasi tarik (overlay .gx), kartu, koleksi, form founder.
+   Gaya mengikuti banner piksel: warna datar, tepi tegas, bayangan keras, animasi bertahap (steps). Tanpa gradien neon / kaca buram.
+   Animasi CSS di dalam .gx dikecualikan di app/no-motion.css; adegan kanvas memakai requestAnimationFrame. */
+
+/* ---------- banner ---------- */
+.gcb{display:grid;gap:8px;margin:0 0 14px;max-width:720px}
+.gcb-main{position:relative;display:block;width:100%;padding:0;border:0;border-radius:18px;overflow:hidden;cursor:pointer;background:#120f2e;container-type:inline-size;box-shadow:0 0 0 1px var(--line),0 10px 26px -14px rgba(20,10,50,.55);-webkit-tap-highlight-color:transparent}
+.gcb-main:active{transform:scale(.995)}
+.gcb-main:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.gcb-main picture,.gcb-main img{display:block;width:100%;height:auto}
+.gcb-main img{user-select:none;-webkit-user-drag:none}
+/* piring kosong di gambar (x 390..780, y 318..408 dari 800x450) ditimpa hitung mundur asli */
+.gcb-cd{position:absolute;left:48.75%;top:70.67%;width:48.75%;height:20%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:1.1cqw;padding:0 2cqw;pointer-events:none;font-family:"Nunito","Segoe UI",system-ui,sans-serif;color:#24508f}
+.gcb-cap{font-size:2.1cqw;font-weight:800;line-height:1;text-align:center;color:#4b77b8}
+.gcb-cells{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2cqw}
+.gcb-cell{display:block;text-align:center;background:rgba(255,255,255,.85);border-radius:2cqw;padding:.7cqw 0 .6cqw;box-shadow:0 .4cqw 0 rgba(63,134,230,.22)}
+.gcb-cell b{display:block;font-size:4.2cqw;font-weight:800;line-height:1;color:#3f86e6;font-variant-numeric:tabular-nums}
+.gcb-cell i{display:block;margin-top:.3cqw;font-size:1.7cqw;font-style:normal;font-weight:800;line-height:1;color:#4b77b8}
+.gcb-cell:last-child b{color:#ff6f8d}
+.gcb-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gcb-row .btn{display:inline-flex;align-items:center;gap:6px}
+.gcb-row .btn:disabled{opacity:.5}
+.gcb-hint{flex:1 1 180px;min-width:0;font-size:12px;line-height:1.35;color:var(--soft)}
+
+/* ---------- chip rarity (dipakai di mana-mana) ---------- */
+.gx-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 7px 4px;background:var(--rc,#aab3c5);color:var(--ri,#0e0a1f);font:400 9px/1 "Press Start 2P",ui-monospace,monospace;box-shadow:2px 2px 0 rgba(0,0,0,.4)}
+.gx-chip b{font-weight:400}
+.gx-chip.gx-rbw{animation:gx-rb 1.1s step-end infinite}
+@keyframes gx-rb{0%{--rc:#ff5c8a}20%{--rc:#ffc93c}40%{--rc:#36d6e7}60%{--rc:#a37bff}80%{--rc:#fff1d6}}
+
+/* ---------- kartu (V43: halus, bukan piksel) ----------
+   Kartu koleksi cetak: sudut membulat, bingkai logam tipis, nameplate gelap, tipografi biasa (Bricolage / Nunito).
+   Perlakuan beda per rarity: N polos, R bingkai tipis ganda, SR garis dalam, S bingkai emas ganda + kilap, SS berlian sudut + bintang,
+   SSS+ cincin holografik berputar + lapisan foil. Class pelangi memakai prefiks gx- supaya tidak bentrok dengan .rb milik badge role di globals.css. */
+@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+.gx-card{--cw:min(calc(var(--vw,1vw)*62),250px);position:relative;flex:none;width:var(--cw);aspect-ratio:5/7;perspective:900px;container-type:inline-size;-webkit-tap-highlight-color:transparent}
+.gx-card.sm{width:100%}
+.gx-card.big{--cw:min(calc(var(--vw,1vw)*62),250px,calc((calc(var(--dvh,1svh)*100) - 250px) * 5 / 7))}
+.gx-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.75,.25,1)}
+.gx-in.up{transform:rotateY(180deg)}
+.gx-face{position:absolute;inset:0;overflow:hidden;border-radius:5.5cqw;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+
+/* punggung kartu */
+.gx-back{display:grid;place-items:center;background:#15112e;box-shadow:inset 0 0 0 1.7cqw #231b46,inset 0 0 0 2.1cqw var(--rc),0 1.6cqw 3.4cqw -1cqw rgba(0,0,0,.6)}
+.gx-back::before{content:"";position:absolute;inset:4cqw;border-radius:3cqw;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3.4cqw),repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3.4cqw)}
+.gx-back span{position:relative;display:grid;place-items:center;width:30cqw;height:30cqw;border-radius:50%;background:#15112e;box-shadow:0 0 0 .8cqw var(--rc),0 0 0 2.4cqw #15112e,0 0 0 3cqw color-mix(in srgb,var(--rc) 50%,transparent);font:800 17cqw/1 "Bricolage Grotesque",Nunito,sans-serif;color:var(--rc)}
+.gx-back em{position:absolute;left:0;right:0;bottom:8cqw;text-align:center;font:800 max(8px,4.6cqw)/1 "Bricolage Grotesque",Nunito,sans-serif;font-style:normal;letter-spacing:.24em;color:var(--rc)}
+
+/* depan kartu */
+.gx-front{--fr:var(--rc);transform:rotateY(180deg);background:#16112f;color:#f7efe0;box-shadow:inset 0 0 0 1.9cqw var(--fr),inset 0 0 0 2.4cqw rgba(14,10,31,.9),0 1.6cqw 3.4cqw -1cqw rgba(0,0,0,.6)}
+.gx-art{position:absolute;left:5cqw;right:5cqw;top:5cqw;bottom:27%;border-radius:2.6cqw;background:#0e0a1f;overflow:hidden;box-shadow:0 0 0 .5cqw rgba(255,255,255,.1)}
+.gx-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(14,10,31,.5),transparent 34%)}
+.gx-art img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;user-select:none}
+.gx-ph{position:absolute;inset:0;display:grid;place-items:center;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--rc) 20%,#1b1438) 0 2.6cqw,#1b1438 2.6cqw 5.2cqw)}
+.gx-ph b{font:800 20cqw/1 "Bricolage Grotesque",Nunito,sans-serif;color:var(--rc);opacity:.55}
+.gx-tag{position:absolute;z-index:2;left:7.5cqw;top:7.5cqw;padding:1.5cqw 3cqw;border-radius:99px;background:var(--rc);color:var(--ri);font:800 max(8px,4.9cqw)/1 "Bricolage Grotesque",Nunito,sans-serif;letter-spacing:.04em}
+.gx-new{position:absolute;z-index:2;right:7.5cqw;top:7.5cqw;padding:1.5cqw 2.8cqw;border-radius:99px;background:#e0457b;color:#fff6f0;font:800 max(7px,3.9cqw)/1 "Bricolage Grotesque",Nunito,sans-serif;font-style:normal;letter-spacing:.05em}
+.gx-new.dup{background:rgba(14,10,31,.85);color:var(--rc)}
+.gx-pips{position:absolute;z-index:2;right:7.5cqw;bottom:calc(27% + 2.6cqw);display:flex;align-items:center;gap:1.2cqw;padding:1.5cqw 2.2cqw;border-radius:99px;background:rgba(14,10,31,.78)}
+.gx-pips i{display:block;width:max(3px,2cqw);height:max(3px,2cqw);border-radius:50%;background:var(--rc)}
+.gx-no{position:absolute;z-index:2;left:7.5cqw;bottom:calc(27% + 2.6cqw);padding:1.4cqw 2.6cqw;border-radius:99px;background:rgba(14,10,31,.78);color:rgba(247,239,224,.85);font:700 max(6px,3.3cqw)/1 Nunito,sans-serif;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.gx-nm{position:absolute;left:5cqw;right:5cqw;bottom:5cqw;height:calc(27% - 6.6cqw);display:flex;flex-direction:column;justify-content:center;gap:1.2cqw;padding:0 4cqw;border-radius:2.6cqw;background:#0e0a1f;box-shadow:inset 0 0 0 .5cqw color-mix(in srgb,var(--rc) 65%,transparent);min-width:0}
+.gx-nm b{font:800 max(10px,7.6cqw)/1.1 "Bricolage Grotesque",Nunito,sans-serif;color:#f7efe0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gx-nm small{font:700 max(7px,4.6cqw)/1 Nunito,sans-serif;color:var(--rc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* kilap (foil): S ke atas */
+.gx-foil{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.gx-foil::before{content:"";position:absolute;top:-10%;bottom:-10%;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.3),transparent);transform:skewX(-18deg);animation:gx-foil 3.6s ease-in-out infinite}
+.gx-card[data-r="N"] .gx-foil,.gx-card[data-r="R"] .gx-foil,.gx-card[data-r="SR"] .gx-foil{display:none}
+@keyframes gx-foil{0%{left:-40%}55%,100%{left:130%}}
+
+/* sudut berlian (SS, SSS+) dan bintang (SS, SSS+) */
+.gx-cn{display:none;position:absolute;inset:0;pointer-events:none;z-index:3}
+.gx-card[data-r="SS"] .gx-cn,.gx-card[data-r="SSS+"] .gx-cn{display:block}
+.gx-cn i{position:absolute;width:3.6cqw;height:3.6cqw;background:#f7efe0;transform:rotate(45deg);box-shadow:0 0 0 .6cqw #0e0a1f}
+.gx-cn i:nth-child(1){left:.2cqw;top:.2cqw}.gx-cn i:nth-child(2){right:.2cqw;top:.2cqw}
+.gx-cn i:nth-child(3){left:.2cqw;bottom:.2cqw}.gx-cn i:nth-child(4){right:.2cqw;bottom:.2cqw}
+.gx-spk{position:absolute;inset:0;pointer-events:none;z-index:3}
+.gx-spk i{position:absolute;width:5.4cqw;height:5.4cqw;background:#fff6dc;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:gx-twk 2.4s ease-in-out infinite}
+.gx-spk i:nth-child(1){left:68%;top:14%}
+.gx-spk i:nth-child(2){left:20%;top:38%;animation-delay:-.8s;width:4cqw;height:4cqw}
+.gx-spk i:nth-child(3){left:78%;top:46%;animation-delay:-1.5s;width:3.4cqw;height:3.4cqw}
+@keyframes gx-twk{0%,100%{opacity:.15;transform:scale(.55)}50%{opacity:1;transform:scale(1)}}
+
+/* perlakuan bingkai per rarity */
+.gx-card[data-r="N"] .gx-front{--fr:#7b849a}
+.gx-card[data-r="R"] .gx-front{box-shadow:inset 0 0 0 1.9cqw var(--fr),inset 0 0 0 2.4cqw rgba(14,10,31,.9),inset 0 0 0 3.3cqw rgba(247,239,224,.28),0 1.6cqw 3.4cqw -1cqw rgba(0,0,0,.6)}
+.gx-card[data-r="SR"] .gx-front{box-shadow:inset 0 0 0 1.9cqw var(--fr),inset 0 0 0 2.4cqw rgba(14,10,31,.9),inset 0 0 0 3.2cqw rgba(255,201,60,.55),0 1.6cqw 3.4cqw -1cqw rgba(0,0,0,.6)}
+.gx-card[data-r="S"] .gx-front,.gx-card[data-r="SS"] .gx-front{box-shadow:inset 0 0 0 1.9cqw var(--fr),inset 0 0 0 2.5cqw #0e0a1f,inset 0 0 0 3.4cqw var(--fr),0 1.6cqw 3.4cqw -1cqw rgba(0,0,0,.6)}
+.gx-card[data-r="SS"] .gx-front{background:#1b1233}
+/* SSS+: cincin holografik berputar (butuh @property --a; tanpa itu cincin diam) + lapisan foil pelangi */
+.gx-card[data-r="SSS+"] .gx-front{--fr:transparent;background:#17102f;box-shadow:inset 0 0 0 2.5cqw rgba(14,10,31,.95),inset 0 0 0 3.4cqw rgba(255,255,255,.14),0 1.6cqw 3.4cqw -1cqw rgba(0,0,0,.6)}
+.gx-card[data-r="SSS+"] .gx-front::before{content:"";position:absolute;inset:0;z-index:4;border-radius:inherit;padding:2cqw;pointer-events:none;background:conic-gradient(from var(--a),#ff5c8a,#ffc93c,#58e6a1,#36d6e7,#a37bff,#ff5c8a);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:gx-spin 6s linear infinite}
+@keyframes gx-spin{to{--a:360deg}}
+.gx-card[data-r="SSS+"] .gx-foil::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 15%,rgba(255,92,138,.32) 30%,rgba(255,201,60,.32) 42%,rgba(54,214,231,.32) 54%,rgba(163,123,255,.32) 66%,transparent 82%);background-size:260% 100%;mix-blend-mode:screen;opacity:.75;animation:gx-holo 5.5s linear infinite}
+@keyframes gx-holo{from{background-position:140% 0}to{background-position:-40% 0}}
+
+/* kartu terbaik di 10x dan kartu terkunci di koleksi */
+.gx-card.best::after{content:"";position:absolute;inset:-1.5cqw;border:.8cqw solid var(--rc);border-radius:7cqw;pointer-events:none;animation:gx-blink 1.4s ease-in-out infinite}
+@keyframes gx-blink{50%{opacity:.3}}
+.gx-card.lock{opacity:.6}
+
+/* ---------- overlay animasi tarik ---------- */
+body.gx-open{overflow:hidden}
+.gx{--ink:#f5ecff;--soft:#baa8da;--chip:rgba(255,255,255,.1);--line:rgba(255,255,255,.16);--tag:#c4a5ff;--tag-bg:rgba(196,165,255,.18);
+  position:fixed;inset:0;z-index:130;background:#0e0a1f;color:#fff1d6;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.gx-cv{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:-moz-crisp-edges}
+.gx-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(54px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom))}
+.gx-stage{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;min-height:0;max-height:100%;overflow-y:auto;scrollbar-width:none;padding:4px 4px 10px}
+.gx-stage::-webkit-scrollbar{display:none}
+.gx-bar{display:grid;gap:10px;width:min(360px,100%);flex:none}
+.gx-bar[hidden]{display:none}
+.gx-bar .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.gx-skip{position:absolute;z-index:3;top:calc(12px + env(safe-area-inset-top));right:14px;height:34px;padding:0 12px;border:0;background:#fff1d6;color:#0e0a1f;font:400 9px/1 "Press Start 2P",ui-monospace,monospace;box-shadow:3px 3px 0 rgba(0,0,0,.5);cursor:pointer}
+.gx-skip[hidden]{display:none}
+.gx-skip:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.5)}
+.gx-rar{display:grid;justify-items:center;gap:8px;text-align:center;animation:gx-slam .55s steps(6) both}
+.gx-rar b{font:400 clamp(28px,calc(var(--vw,1vw)*10),46px)/1 "Press Start 2P",ui-monospace,monospace;color:var(--rc);text-shadow:4px 4px 0 #0e0a1f}
+.gx-rar small{font:400 9px/1 "Press Start 2P",ui-monospace,monospace;color:#fff1d6;letter-spacing:.06em}
+@keyframes gx-slam{0%{transform:scale(3.2);opacity:0}60%{transform:scale(.9);opacity:1}100%{transform:scale(1)}}
+.gx-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;width:min(560px,100%)}
+.gx-grid .gx-card{cursor:pointer}
+.gx-sum{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.gx-demo{margin:0;font:400 8px/1.6 "Press Start 2P",ui-monospace,monospace;color:#ffc93c;text-align:center}
+.gx-zoom{position:fixed;inset:0;z-index:140;display:grid;place-items:center;background:rgba(14,10,31,.9);cursor:pointer}
+.gx.gx-r0 .gx-rar,.gx.gx-r1 .gx-rar{animation-duration:.3s}
+
+/* ---------- halaman gacha layar penuh (.gp), tiket, koin ---------- */
+body.gp-open{overflow:hidden}
+.gp-tk{display:inline-block;flex:none;width:17px;height:11px;background:#ff5c8a;clip-path:polygon(0 0,100% 0,100% 28%,86% 50%,100% 72%,100% 100%,0 100%,0 72%,14% 50%,0 28%);vertical-align:-1px}
+.gp-coin{display:inline-block;flex:none;width:13px;height:13px;border-radius:50%;background:#ffc93c;box-shadow:inset 0 0 0 2px #b8821c,inset 0 0 0 4px #ffc93c;vertical-align:-2px}
+.gp{--ink:#f5ecff;--soft:#baa8da;--chip:rgba(255,255,255,.09);--line:rgba(255,255,255,.15);--tag:#c4a5ff;--tag-bg:rgba(196,165,255,.18);--sheet:#1b1438;
+  position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;background:#0e0a1f;color:#fff1d6}
+.gp-top{flex:none;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:#0e0a1f;box-shadow:0 2px 0 #241a4a}
+.gp-top h2{margin:0;flex:1;min-width:0;font:400 11px/1.3 "Press Start 2P",ui-monospace,monospace;color:#fff1d6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gp-back{flex:none;width:38px;height:38px;border:0;background:#fff1d6;color:#0e0a1f;font:700 26px/1 system-ui,sans-serif;box-shadow:3px 3px 0 rgba(0,0,0,.5);cursor:pointer;padding:0 0 3px}
+.gp-back:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.5)}
+.gp-bal{display:flex;gap:6px;flex:none}
+.gp-pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 9px;background:#1b1438;box-shadow:inset 0 0 0 2px #4a3f7a;font:400 9px/1 "Press Start 2P",ui-monospace,monospace}
+.gp-pill b{font-weight:400}
+.gp-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 14px calc(32px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.gp-hero{position:relative;max-width:760px;margin:12px auto 0;container-type:inline-size;background:#120f2e;box-shadow:0 0 0 3px #241a4a}
+.gp-hero picture,.gp-hero img{display:block;width:100%;height:auto}
+.gp-hero img{user-select:none;-webkit-user-drag:none}
+.gp-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:760px;margin:14px auto 0}
+.gp-tab{min-width:0;padding:11px 4px 9px;border:0;background:#1b1438;color:#baa8da;font:400 8px/1.3 "Press Start 2P",ui-monospace,monospace;box-shadow:inset 0 0 0 2px #2d2262;cursor:pointer;overflow:hidden;text-overflow:ellipsis}
+.gp-tab.on{background:#ffc93c;color:#0e0a1f;box-shadow:3px 3px 0 rgba(0,0,0,.5)}
+.gp-body{display:grid;gap:12px;max-width:760px;margin:14px auto 0;min-width:0}
+.gp-body .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.gp-body .btn:disabled{opacity:.45}
+.gp-body .btn small{opacity:.8;font-size:11px}
+.gp-inc{display:inline-flex;align-items:center;gap:5px}
+.gp .gx-rate{grid-template-columns:44px minmax(0,1fr) auto auto auto;gap:8px}
+.gp .gx-pull.gp-sum{display:flex;flex-wrap:wrap;gap:8px 18px;padding:12px 14px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;color:var(--soft)}
+.gp-sum span{display:inline-flex;align-items:center;gap:6px}.gp-sum b{color:var(--ink);font-weight:700}
+.gp-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.gp-it{position:relative;display:grid;justify-items:center;gap:5px;padding:10px 8px;background:#1b1438;box-shadow:inset 0 0 0 3px var(--rc,#aab3c5);text-align:center;min-width:0}
+.gp-it b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 12px "Bricolage Grotesque",Nunito,sans-serif}
+.gp-it small{font-size:10px;color:var(--soft)}
+.gp-it.has{opacity:.7}
+.gp-ith{display:grid;place-items:center;width:64px;height:64px;background:#0e0a1f;overflow:hidden}
+.gp-ith img{max-width:100%;max-height:100%;object-fit:contain}
+.gp-own{font:400 6px/1 "Press Start 2P",ui-monospace,monospace;font-style:normal;color:#0e0a1f;background:#fff1d6;padding:3px 4px}
+.gp-claim,.gp-ex{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 14px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line)}
+.gp-claim>span{flex:1;display:inline-flex;align-items:center;gap:8px;min-width:0}
+.gp-claim b{font:400 16px/1 "Press Start 2P",ui-monospace,monospace;color:#ffc93c}
+.gp-claim small,.gp-ex small{color:var(--soft);font-size:12px}
+.gp-ex .btn.pri{margin-left:auto}
+.gp-qv{min-width:36px;text-align:center;font:400 14px/1 "Press Start 2P",ui-monospace,monospace}
+.gp-buy .btn{flex-direction:column;gap:2px;padding-top:8px;padding-bottom:8px}
+.gp-buy{grid-template-columns:repeat(3,1fr)}
+.gp-eco{display:grid;gap:10px}
+.gp-frow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.gp-num{width:96px;text-align:right}
+.gp-rar6{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.gp-rar6 label{display:flex;align-items:center;justify-content:space-between;gap:6px}
+
+/* ---------- sheet info, koleksi, form founder ---------- */
+.gx-sheet{display:grid;gap:12px;min-width:0}
+.gx-pull{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gx-pull .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.gx-rates{display:grid;gap:6px}
+.gx-rate{display:grid;grid-template-columns:44px 1fr auto auto;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);font-size:13px}
+.gx-rate .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.gx-rate b{font:600 14px "Bricolage Grotesque",Nunito,sans-serif;color:var(--ink)}
+.gx-rate small{color:var(--soft);min-width:52px;text-align:right}
+.gx-fnd{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.gx-col{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 12px;padding-bottom:8px}
+.gx-adm{display:grid;gap:12px;min-width:0}
+.gx-prev{display:grid;justify-items:center;padding:6px 0 10px}
+.gx-prev .gx-card{width:min(calc(var(--vw,1vw)*46),170px)}
+.gx-chk{display:flex;align-items:center;gap:8px;font-size:13px}
+.gx-arow{display:flex;align-items:center;gap:8px}
+.gx-arow .nm{display:grid;min-width:0;flex:1}
+.gx-arow select{max-width:76px}
+.gx-pth{flex:none;display:grid;place-items:center;width:38px;height:53px;background:#1b1438;box-shadow:inset 0 0 0 3px var(--rc,#aab3c5);overflow:hidden}
+.gx-pth img{width:100%;height:100%;object-fit:cover}
+.gx-pth-ph{font:400 8px/1 "Press Start 2P",ui-monospace,monospace;color:#fff1d6}
+
+@media(max-width:380px){.gx-grid{gap:6px}}
+@media(prefers-reduced-motion:reduce){
+  .gx-in{transition:none}.gx-foil::before,.gx-foil::after,.gx-rar,.gx-card.best::after,.gx-spk i,.gx-front::before,.gx-chip.gx-rbw{animation:none}
+}
+
+
+
+/* tombol suara di overlay tarik */
+.gx-snd{position:absolute;z-index:3;top:calc(12px + env(safe-area-inset-top));left:14px;height:34px;padding:0 12px;border:0;background:#1b1438;color:#fff1d6;font:400 8px/1 "Press Start 2P",ui-monospace,monospace;box-shadow:inset 0 0 0 2px #4a3f7a,3px 3px 0 rgba(0,0,0,.5);cursor:pointer}
+.gx-snd[aria-pressed="false"]{color:#baa8da;text-decoration:line-through}
+.gx-snd:active{transform:translate(2px,2px);box-shadow:inset 0 0 0 2px #4a3f7a,1px 1px 0 rgba(0,0,0,.5)}
+

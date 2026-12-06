@@ -1,0 +1,124 @@
+/* ============================================================
+   RESPONSIF PENUH (V50): HP, tablet, laptop, PC, monitor ultra-lebar
+   Lapisan CSS tambahan yang dimuat paling akhir. Tidak mengubah tema, animasi, atau logika.
+   Titik patah:
+     <=299 lipat sempit · <=340 HP kecil · <=599 HP · 600-899 tablet portrait
+     900-1099 tablet landscape / laptop kecil · >=1100 sidebar kiri
+     >=1700 monitor lebar · >=2200 QHD/4K · >=3000 ultra-lebar
+   Halaman yang sudah punya aturan sendiri (komik, dracin) tetap menang
+   karena selektornya lebih spesifik.
+   ============================================================ */
+
+/* ---------- 1. Dasar semua perangkat ---------- */
+html{-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%}
+/* hilangkan jeda ketuk ganda di layar sentuh; cubit-zoom dan geser tetap jalan */
+button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+/* konten tidak boleh menggeser panel ke samping */
+.wa-panel,.wa-inbox{overflow-x:hidden}
+/* grid dengan 1fr polos bisa melebar oleh isi panjang; anaknya wajib boleh menyusut */
+.gcb-cells>*,.gx-grid>*,.gp-tabs>*,.gp-buy>*,.gp-rar6>*,.fdr-days>*,.seg.s4>*,.fg>*,
+.alya-sticker-grid>*,.lp-cards>*,.lp-pstat>*,.lp-peers>*,.lp-mgrid>*,.inf-kinds>*{min-width:0}
+/* dialog tidak pernah lebih tinggi/lebar dari layar yang terlihat */
+.sheet{max-width:100%}
+
+/* layar "Verifikasi Email" sebelumnya tanpa CSS sama sekali: samakan dengan #login (kartu di tengah, bisa digulir di layar pendek) */
+#verify-gate{position:fixed;inset:0;display:grid;place-items:start center;padding:20px;overflow:auto;z-index:50}
+#verify-gate .lc{margin-block:auto}
+
+/* ---------- 2. Layar berponi / lekuk di mode landscape ---------- */
+@media (orientation:landscape){
+  #app{left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px)}
+  #login,#verify-gate{
+    padding-left:max(20px,env(safe-area-inset-left,0px));
+    padding-right:max(20px,env(safe-area-inset-right,0px));
+  }
+}
+
+/* ---------- 3. iPhone/iPad: kolom isian < 16px memicu zoom otomatis saat diketuk ---------- */
+@supports (-webkit-touch-callout:none){
+  @media (hover:none) and (pointer:coarse){
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+    textarea,select{font-size:max(16px,1em)!important}
+  }
+}
+
+/* ---------- 4. HP sangat kecil dan layar lipat sempit ---------- */
+@media (max-width:340px){
+  .wa-panel,.wa-inbox{padding-left:12px;padding-right:12px}
+  .sheet{padding-left:14px;padding-right:14px}
+  #login,#verify-gate{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  .lc{padding:24px 18px 20px;border-radius:30px}
+  .lc h1{font-size:28px}
+}
+@media (max-width:299px){
+  /* 7-9 ikon dalam <300px: label saling tindih, sisakan ikon saja */
+  #app .wa-nav .wa-nav-label{display:none!important}
+  #app .wa-nav .wa-nav-pill{height:34px!important}
+}
+
+/* ---------- 5. HP landscape (layar pendek): rapatkan bar bawah supaya isi tidak terhimpit ---------- */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1099px){
+  .wa-nav{padding-top:4px;padding-bottom:4px}
+  .wa-nav-item{gap:1px}
+  .wa-nav-pill{height:28px}
+  .wa-nav-label{font-size:9px}
+  .wa-panel{bottom:62px}
+  .wa-inbox{bottom:66px}
+  .sheet{max-height:calc(var(--dvh,1dvh)*100 - 12px)}
+}
+
+/* ---------- 6. Tablet landscape / laptop kecil (900-1099): pakai lebar yang ada ---------- */
+@media (min-width:900px) and (max-width:1099px){
+  .wa-panel,.wa-inbox{
+    padding-left:max(20px,calc((100% - 920px) / 2));
+    padding-right:max(20px,calc((100% - 920px) / 2));
+  }
+}
+
+/* ---------- 7. Lebar isi dan lebar chat mengikuti lebar layar (tanpa lompatan per titik patah) ---------- */
+/* --vw diisi skrip kalibrasi di app/layout.js bila browser salah membaca vw; kalau tidak, memakai 1vw biasa */
+:root{
+  --wide:clamp(1360px,calc(var(--vw,1vw)*78),1800px);
+  --cw:max(10px,calc((100% - clamp(860px,calc(var(--vw,1vw)*44),1240px)) / 2));
+}
+@media (min-width:1100px){
+  .wa-panel{
+    padding-left:max(clamp(24px,calc(var(--vw,1vw)*3),56px),calc((100% - var(--wide)) / 2));
+    padding-right:max(clamp(24px,calc(var(--vw,1vw)*3),56px),calc((100% - var(--wide)) / 2));
+  }
+  /* tidak ada bar bawah di desktop, jangan sisakan ruang kosong */
+  .wa-inbox{
+    bottom:0;
+    padding-left:max(16px,calc((100% - clamp(760px,calc(var(--vw,1vw)*40),960px)) / 2));
+    padding-right:max(16px,calc((100% - clamp(760px,calc(var(--vw,1vw)*40),960px)) / 2));
+  }
+  /* halaman musik punya padding sendiri yang lebih spesifik */
+  #app.mu-on .wa-panel{
+    padding-inline:max(clamp(16px,calc(var(--vw,1vw)*3),56px),calc((100% - var(--wide)) / 2));
+  }
+}
+
+/* ---------- 8. Popup profil (kartu setengah layar) ---------- */
+/* lebar kartu = lebar overlay efek profil (450px), jadi tampilannya sama dengan di HP dan tidak ada pita samping */
+@media (min-width:640px){
+  .sheet.alya-profile-sheet.alya-profile-half{max-width:min(450px,100%)}
+}
+/* mouse/trackpad: scrollbar tipis supaya kelihatan kartu bisa digulir */
+@media (hover:hover) and (pointer:fine){
+  .sheet.alya-profile-half{scrollbar-width:thin;scrollbar-color:rgba(150,120,200,.55) transparent}
+  .sheet.alya-profile-half::-webkit-scrollbar{display:block;width:8px}
+  .sheet.alya-profile-half::-webkit-scrollbar-thumb{background:rgba(150,120,200,.55);border-radius:8px}
+  .sheet.alya-profile-half::-webkit-scrollbar-track{background:transparent}
+}
+
+/* ---------- 9. Halaman Dracin dan Stream di layar lebar ---------- */
+@media (min-width:900px){
+  /* banner besar punya margin negatif (bleed HP) yang menggeser ke kiri; samakan dengan kolom di bawahnya */
+  .dracin-catalog>.sh{margin-inline:auto;max-width:1400px}
+  /* blok Fragment, Gacha, dan Misi: tengah, bukan menempel kiri */
+  .fgb,.gcb,.ms{max-width:min(100%,880px);margin-inline:auto}
+}
+/* bar pesan tersemat milik chat tidak boleh tembus di samping sidebar saat membuka halaman lain */
+#app.wa-away #pinbar{display:none!important}
+/* bar tersemat sejajar dengan kolom chat (sama seperti header), bukan selebar layar */
+#pinbar{left:var(--cw);right:var(--cw)}

@@ -1,0 +1,12 @@
+.kk-back{display:inline-flex;align-items:center;gap:5px;padding:0 0 14px!important;font-size:13px;font-weight:700;color:var(--soft)}
+.kk-hero{display:grid;grid-template-columns:118px 1fr;gap:16px;align-items:end;margin-bottom:14px}.kk-hero-copy{min-width:0;display:flex;flex-direction:column;gap:10px}
+.kk-hero h2{font:700 22px/1.15 "Bricolage Grotesque",sans-serif;overflow-wrap:anywhere}
+.kk-score{display:flex;align-items:baseline;gap:8px}.kk-score strong{font:700 34px/1 "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums}.kk-score small{font-size:11px;color:var(--soft)}
+.kk-score>span{position:relative;display:block;width:78px;height:10px;align-self:center;border-radius:2px;background:var(--chip);overflow:hidden}.kk-score i{position:absolute;inset:0 auto 0 0;background:#e9a400}
+.kk-facts{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px}.kk-facts span{display:flex;flex-direction:column}.kk-facts small{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);font-weight:700}
+.kk-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.kk-tags span{padding:4px 10px;border-radius:5px;background:var(--tag-bg);color:var(--tag);font-size:11.5px;font-weight:700;text-transform:capitalize}
+.kk-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:16px}.kk-fav[aria-pressed=true]{color:var(--danger)}.kk-fav[aria-pressed=true] svg{fill:currentColor}
+.kk-syn{font-size:13.5px;line-height:1.65;color:var(--soft);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:4px}.kk-syn.open{display:block;-webkit-line-clamp:unset}
+.kk-chapters{list-style:none;padding:0;border-top:1px solid var(--line)}.kk-chapters li{border-bottom:1px solid var(--line)}
+.kk-ch{display:flex;align-items:center;gap:10px;width:100%;padding:13px 2px!important;text-align:left;color:var(--ink)}.kk-ch strong{flex:1;min-width:0;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kk-ch small{font-size:11.5px;color:var(--soft)}
+.kk-ch.done{opacity:.5}.kk-ch.done svg{color:var(--tag)}.kk-ch.current{box-shadow:inset 3px 0 0 var(--tag);padding-left:12px!important;opacity:1}

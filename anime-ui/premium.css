@@ -1,0 +1,239 @@
+/* Lapisan premium: Beranda, Stream, Dracin.
+   Dimuat PALING AKHIR (setelah stream-polish.css). Tidak mengubah logika, hanya tampilan.
+   Prinsip: satu warna sinyal (merah-mawar) untuk hal yang harus dilihat dulu, sisanya tinta + kaca.
+   Tanpa gradasi pelangi, tanpa glow berlapis. Token tema Alya tetap dipakai, jadi ikut mode terang / gelap. */
+
+:root{
+  --sig:#ff2d6a;          /* sinyal: tag Stream, Baru, tombol utama */
+  --sig-2:#ff5a3c;
+  --live:#0fb877;         /* sedang tayang */
+  --ink-deep:#1d1432;
+  --ring:rgba(255,255,255,.22);
+  --lift:0 14px 28px -16px rgba(60,20,100,.55);
+}
+body.dark{--sig:#ff4d86;--sig-2:#ff7a52;--ink-deep:#0f0a1c;--ring:rgba(255,255,255,.16);--lift:0 16px 30px -16px rgba(0,0,0,.8)}
+
+/* ============================================================
+   1. TAG STREAM (Ongoing / Baru / Tamat / jenis)
+   Solid, kontras tinggi, menempel di pojok poster.
+   ============================================================ */
+.anime-card .anime-tags{position:absolute;top:7px;left:7px;right:auto;max-width:calc(100% - 14px);display:flex;flex-direction:column;align-items:flex-start;gap:4px;z-index:2;pointer-events:none}
+.anime-card .anime-tag,.ar-tag,.aw-sx-tags .anime-tag{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 7px 4px 6px;border-radius:5px;
+  font:800 10px/1 Nunito,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#fff;
+  background:var(--ink-deep);box-shadow:0 5px 10px -3px rgba(0,0,0,.5),inset 0 0 0 1px var(--ring);
+  -webkit-backdrop-filter:none;backdrop-filter:none;white-space:nowrap}
+.anime-card .anime-tag::before,.ar-tag::before,.aw-sx-tags .anime-tag::before{display:none}
+.anime-rail .anime-tag:nth-child(n+2){display:inline-flex}
+
+/* Ongoing: hijau menyala + titik berdenyut */
+.anime-card .anime-tag.on,.ar-tag.on,.aw-sx-tags .anime-tag.on{background:var(--live);color:#04281a;box-shadow:0 5px 12px -3px rgba(15,184,119,.65),inset 0 0 0 1px rgba(255,255,255,.35)}
+.anime-card .anime-tag.on::before,.ar-tag.on::before,.aw-sx-tags .anime-tag.on::before{content:"";display:block;width:6px;height:6px;border-radius:50%;background:#04281a;box-shadow:0 0 0 0 rgba(4,40,26,.55);animation:pmDot 1.6s ease-out infinite}
+/* Baru: sinyal */
+.anime-card .anime-tag.upd,.ar-tag.upd,.aw-sx-tags .anime-tag.upd{background:var(--sig);color:#fff;box-shadow:0 5px 12px -3px rgba(255,45,106,.7),inset 0 0 0 1px rgba(255,255,255,.3)}
+/* Tamat: tinta gelap berbingkai terang */
+.anime-card .anime-tag.fin,.ar-tag.fin,.aw-sx-tags .anime-tag.fin{background:var(--ink-deep);color:#fff}
+/* Jenis (TV, Movie, ...): kaca netral, paling tenang */
+.anime-card .anime-tag.typ,.ar-tag.typ,.aw-sx-tags .anime-tag.typ{background:rgba(255,255,255,.92);color:var(--ink-deep);box-shadow:0 5px 10px -3px rgba(0,0,0,.4)}
+@keyframes pmDot{0%{box-shadow:0 0 0 0 rgba(4,40,26,.55)}70%,100%{box-shadow:0 0 0 6px rgba(4,40,26,0)}}
+
+/* tag di daftar baris dan hasil cari: sebaris, bukan di atas gambar */
+.ar-tags{gap:6px;margin-bottom:2px}
+.ar-tag{font-size:10px}
+.aw-sx-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+
+/* ---- tag "Stream" di bilah atas halaman Stream ---- */
+#app:has(.aw-tabs) .wa-page-head h2{
+  display:inline-flex;align-items:center;gap:9px;padding:7px 14px 7px 12px;border-radius:9px;
+  background:var(--sig);color:#fff;font:700 15px/1 "Bricolage Grotesque",sans-serif;letter-spacing:.14em;text-transform:uppercase;
+  box-shadow:0 12px 22px -10px var(--sig),inset 0 0 0 1px rgba(255,255,255,.3)}
+#app:has(.aw-tabs) .wa-page-head h2::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:pmLive 1.6s ease-out infinite}
+@keyframes pmLive{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}70%,100%{box-shadow:0 0 0 7px rgba(255,255,255,0)}}
+
+/* ---- menu bawah: Stream selalu menonjol ---- */
+.wa-nav-item[data-page="anime"] .wa-nav-pill{position:relative;background:var(--sig)!important;color:#fff!important;border-radius:14px;box-shadow:0 10px 18px -8px var(--sig),inset 0 0 0 1px rgba(255,255,255,.3)}
+.wa-nav-item[data-page="anime"] .wa-nav-pill svg{color:#fff;stroke:#fff}
+.wa-nav-item[data-page="anime"] .wa-nav-pill::after{content:"";position:absolute;top:3px;right:6px;width:7px;height:7px;border-radius:50%;background:#fff;animation:pmLive 1.6s ease-out infinite}
+.wa-nav-item[data-page="anime"] .wa-nav-label{color:var(--sig);font-weight:800;letter-spacing:.02em}
+.wa-nav-item[data-page="anime"].active .wa-nav-pill{transform:translateY(-2px)}
+
+/* ============================================================
+   2. KARTU POSTER (Stream)
+   ============================================================ */
+.anime-card{gap:9px}
+.anime-card .anime-poster{position:relative;border-radius:14px;box-shadow:var(--lift)}
+.anime-card .anime-poster::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(14,8,26,.34) 0,transparent 30%,transparent 58%,rgba(14,8,26,.5));
+  box-shadow:inset 0 0 0 1px var(--ring)}
+.anime-card strong{font:600 14px/1.28 "Bricolage Grotesque",sans-serif;letter-spacing:-.005em}
+.anime-genres{color:var(--soft);font:600 11.5px/1.3 Nunito,sans-serif}
+@media(hover:hover){.anime-card:hover .anime-poster{transform:translateY(-4px);box-shadow:0 24px 34px -16px var(--shadow)}}
+
+/* ---- kepala bagian ---- */
+.aw-sech h3,.aw-resume h3{font:700 22px/1.15 "Bricolage Grotesque",sans-serif;letter-spacing:-.025em}
+.aw-sech h3::after{content:"";display:block;width:26px;height:3px;margin-top:7px;border-radius:2px;background:var(--sig)}
+.aw-sech{align-items:flex-end}
+.aw-sech .aw-sort{color:var(--sig);text-decoration:none;font:800 12px Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 0}
+
+/* ---- tab kategori: segmented, aktif = tinta penuh ---- */
+.aw-tabs{display:flex;gap:4px;margin:2px 0 14px;padding:4px;border:0;border-radius:16px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);overflow-x:auto;scrollbar-width:none;align-items:stretch}
+.aw-tabs::-webkit-scrollbar{display:none}
+.aw-tab{flex:1 0 auto;justify-content:center;padding:11px 16px;border-radius:12px;color:var(--soft);font:600 14.5px "Bricolage Grotesque",sans-serif;letter-spacing:.01em}
+.aw-tab.on{background:var(--ink-deep);color:#fff;box-shadow:0 8px 16px -8px rgba(29,20,50,.7)}
+body.dark .aw-tab.on{background:#fff;color:var(--ink-deep)}
+.aw-tab.on::after{display:none}
+
+/* ---- cari + leaderboard ---- */
+.aw-searchrow .aw-sb-in{height:52px;border-radius:16px;background:var(--bar);box-shadow:inset 0 0 0 1px var(--line),0 10px 20px -16px var(--shadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.aw-lb{width:52px;height:52px;border-radius:16px;background:var(--ink-deep);color:#fff;box-shadow:0 10px 20px -10px rgba(29,20,50,.8)}
+body.dark .aw-lb{background:#fff;color:var(--ink-deep)}
+
+/* ---- banner sorotan ---- */
+.sh-chip{border-radius:6px;padding:4px 9px;font:800 11px Nunito,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.sh-chip.kind{background:var(--sig);color:#fff;box-shadow:0 8px 16px -8px var(--sig)}
+body.dark .sh-chip.kind{color:#fff}
+.sh-copy h2{font:700 clamp(32px,calc(var(--vw,1vw)*9.6),50px)/.98 "Bricolage Grotesque",sans-serif;letter-spacing:-.04em}
+.sh-btn{min-height:52px;padding:0 28px 0 22px;background:var(--ink-deep);color:#fff;font:600 16px "Bricolage Grotesque",sans-serif;letter-spacing:.01em;box-shadow:0 16px 26px -12px rgba(29,20,50,.9),inset 0 0 0 1px rgba(255,255,255,.14)}
+.sh-btn svg{padding:5px;box-sizing:content-box;width:18px;height:18px;margin-left:-8px;border-radius:50%;background:var(--sig);color:#fff}
+body.dark .sh-btn{background:#fff;color:var(--ink-deep)}
+.sh-bar i{height:3px}
+@media(min-width:760px){.sh{border-radius:28px;box-shadow:inset 0 0 0 1px var(--line),0 30px 50px -34px var(--shadow)}}
+
+/* ---- rail peringkat ---- */
+.sh-num{font-size:84px;-webkit-text-stroke:2px var(--sig);letter-spacing:-.1em}
+.sh-top-li:nth-child(-n+3) .sh-num{-webkit-text-stroke-width:2.6px}
+
+/* ---- baris daftar ---- */
+.ar-row{padding:15px 0}
+.ar-row .anime-poster img,.ar-row .anime-poster .anime-placeholder{border-radius:12px}
+.ar-row .anime-poster{box-shadow:var(--lift)}
+.ar-title{font:600 17px/1.22 "Bricolage Grotesque",sans-serif;letter-spacing:-.01em}
+.ar-score{color:var(--ink);font-weight:800}
+
+/* ============================================================
+   3. DRACIN
+   ============================================================ */
+.dracin-search-form{min-height:54px;border-radius:18px;background:var(--bar);box-shadow:0 12px 24px -18px var(--shadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.dracin-search-form button{background:var(--ink-deep);color:#fff;border:0;border-radius:13px;height:42px;min-width:54px;margin-right:-2px}
+body.dark .dracin-search-form button{background:#fff;color:var(--ink-deep)}
+.dracin-filter-button{border-radius:14px;min-height:48px;font-weight:800;letter-spacing:.01em}
+.dracin-filter-button.is-active{background:var(--ink-deep);color:#fff;border-color:var(--ink-deep)}
+.dracin-filter-button.is-active svg{color:#fff}
+body.dark .dracin-filter-button.is-active{background:#fff;color:var(--ink-deep);border-color:#fff}
+body.dark .dracin-filter-button.is-active svg{color:var(--ink-deep)}
+.dracin-category-chip{min-height:34px;padding:0 14px;font:700 12px Nunito,sans-serif}
+.dracin-category-chip.is-selected{background:var(--sig);border-color:var(--sig);color:#fff}
+
+.dracin-section-head strong{font:700 21px/1.15 "Bricolage Grotesque",sans-serif;letter-spacing:-.025em}
+.dracin-section-head strong::after{content:"";display:block;width:26px;height:3px;margin-top:7px;border-radius:2px;background:var(--sig)}
+.dracin-section-head small{font:700 11px Nunito,sans-serif;letter-spacing:.04em}
+.dracin-reset-filter{color:var(--sig);border-color:var(--sig);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+
+.dracin-grid{gap:14px 12px}
+.dracin-card,.dracin-continue-card{border-radius:16px;border:0;background:var(--dracin-card);box-shadow:var(--lift),inset 0 0 0 1px var(--dracin-border);transition:transform .25s var(--out-expo),box-shadow .25s}
+@media(hover:hover){.dracin-card:hover,.dracin-continue-card:hover{transform:translateY(-4px)}}
+.dracin-card-poster::after,.dracin-continue-poster::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(14,8,26,.3) 0,transparent 28%,transparent 56%,rgba(14,8,26,.62))}
+.dracin-card-views{z-index:1;padding:4px 8px 4px 6px;border-radius:6px;background:rgba(14,8,26,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:800 10.5px/1 Nunito,sans-serif;letter-spacing:.02em;text-shadow:none;box-shadow:inset 0 0 0 1px var(--ring)}
+.dracin-new-badge{z-index:1;top:8px;right:8px;padding:4px 7px;border-radius:5px;background:var(--sig);color:#fff;font:800 10px/1 Nunito,sans-serif;letter-spacing:.09em;text-transform:uppercase;box-shadow:0 5px 12px -3px rgba(255,45,106,.7),inset 0 0 0 1px rgba(255,255,255,.3)}
+.dracin-card-copy{gap:4px;padding:10px 11px 12px}
+.dracin-card-title{font:600 13.5px/1.28 "Bricolage Grotesque",Nunito,sans-serif;letter-spacing:-.005em}
+.dracin-card-meta{font:700 10.5px/1.3 Nunito,sans-serif;letter-spacing:.02em}
+.dracin-card-tags em{border:0;border-radius:5px;padding:3px 7px;background:var(--tag-bg);color:var(--tag);font:800 9px/1.3 Nunito,sans-serif;letter-spacing:.07em;text-transform:uppercase;font-style:normal}
+.dracin-continue-bar{height:4px;background:rgba(255,255,255,.28)}
+.dracin-continue-bar i{background:var(--sig)}
+.dracin-history-open{border-radius:16px;border:0;box-shadow:inset 0 0 0 1px var(--dracin-border)}
+
+/* ============================================================
+   4. BERANDA
+   ============================================================ */
+.sn-brand-mark{width:44px;height:44px;border-radius:14px;border:0;background:var(--ink-deep);color:#fff;font:italic 700 28px Georgia,serif;box-shadow:0 10px 18px -10px rgba(29,20,50,.8)}
+body.dark .sn-brand-mark{background:#fff;color:var(--ink-deep)}
+.sn-brand strong{font-weight:700;letter-spacing:-.02em}
+.sn-account{border-radius:13px}
+
+.sn-welcome{padding:28px 22px 26px;border:0;border-radius:26px;background:var(--ink-deep);color:#fff;box-shadow:0 24px 40px -24px rgba(29,20,50,.9)}
+body.dark .sn-welcome{background:linear-gradient(145deg,#2a1a4c,#170f2c);box-shadow:inset 0 0 0 1px var(--ring),0 24px 40px -24px #000}
+.sn-welcome:after{width:190px;height:190px;right:-70px;top:-90px;border:1px solid rgba(255,255,255,.14);box-shadow:0 0 0 26px rgba(255,255,255,.04),0 0 0 54px rgba(255,255,255,.03);opacity:1;background:none}
+.sn-welcome:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sig)}
+.sn-eyebrow{display:inline-flex;align-items:center;gap:8px;color:rgba(255,255,255,.7);font:800 10.5px Nunito,sans-serif;letter-spacing:.22em}
+.sn-eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sig)}
+.sn-welcome h2{margin:14px 0 9px;font:700 30px/1.02 "Bricolage Grotesque",sans-serif;letter-spacing:-.04em;color:#fff;max-width:15ch}
+.sn-welcome p{color:rgba(255,255,255,.68);font:500 13.5px/1.5 Nunito,sans-serif;max-width:27ch}
+
+.sn-hero{border-radius:22px;padding:16px 16px 16px 14px;box-shadow:var(--lift),inset 0 0 0 1px var(--line);border:0}
+.sn-hero-copy small{color:var(--sig);font-weight:800;letter-spacing:.18em}
+.sn-hero-arrow{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--ink-deep);color:#fff;font-size:17px}
+body.dark .sn-hero-arrow{background:#fff;color:var(--ink-deep)}
+
+.sn-section-title h3{font:700 19px "Bricolage Grotesque",sans-serif;letter-spacing:-.03em}
+.sn-section-title>span{font:800 10.5px Nunito,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+
+.sn-shortcuts{gap:10px;counter-reset:sn}
+.sn-shortcut{position:relative;counter-increment:sn;min-height:128px;padding:16px;border:0;border-radius:20px;box-shadow:inset 0 0 0 1px var(--line),0 14px 24px -20px var(--shadow);transition:transform .2s var(--out-expo)}
+.sn-shortcut::after{content:"0" counter(sn);position:absolute;top:15px;right:16px;color:var(--soft);opacity:.55;font:700 11px Nunito,sans-serif;letter-spacing:.14em;font-variant-numeric:tabular-nums}
+.sn-shortcut-icon{width:40px;height:40px;border-radius:12px;background:var(--ink-deep);color:#fff;margin-bottom:auto}
+body.dark .sn-shortcut-icon{background:#fff;color:var(--ink-deep)}
+.sn-shortcut-icon svg{stroke:currentColor}
+.sn-shortcut strong{font:700 16px "Bricolage Grotesque",sans-serif;letter-spacing:-.02em}
+.sn-shortcut small{font:600 11.5px/1.35 Nunito,sans-serif}
+@media(hover:hover){.sn-shortcut:hover{transform:translateY(-3px)}}
+
+/* jumlah kartu ganjil: kartu terakhir selebar baris, tanpa lubang */
+.sn-shortcut:last-child:nth-child(even){grid-column:1/-1;min-height:104px}
+
+/* Stream: kartu utama selebar baris, warna sinyal, tag STREAM */
+.sn-shortcut.is-stream{grid-column:1/-1;min-height:142px;background:linear-gradient(135deg,var(--sig),var(--sig-2));color:#fff;box-shadow:0 26px 38px -22px var(--sig),inset 0 0 0 1px rgba(255,255,255,.28)}
+body.dark #app .sn-shortcut.is-stream{background:linear-gradient(135deg,var(--sig),var(--sig-2))!important;color:#fff!important;border-color:transparent!important}
+.sn-shortcut.is-stream::after{display:none}
+.sn-shortcut.is-stream .sn-shortcut-icon{background:#fff;color:var(--sig)}
+.sn-shortcut.is-stream strong{font-size:26px;letter-spacing:-.04em;color:#fff}
+.sn-shortcut.is-stream small{color:rgba(255,255,255,.86);font-size:12.5px}
+.sn-tag{position:absolute;top:15px;right:15px;display:inline-flex;align-items:center;gap:6px;padding:5px 9px 5px 8px;border-radius:6px;background:#fff;color:var(--sig);font:800 10.5px/1 Nunito,sans-serif;letter-spacing:.16em;font-style:normal;box-shadow:0 8px 16px -8px rgba(0,0,0,.45)}
+.sn-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--sig);animation:pmDotSig 1.6s ease-out infinite}
+@keyframes pmDotSig{0%{box-shadow:0 0 0 0 rgba(255,45,106,.6)}70%,100%{box-shadow:0 0 0 6px rgba(255,45,106,0)}}
+
+.sn-activity{border:0;border-radius:20px;box-shadow:inset 0 0 0 1px var(--line)}
+.sn-activity-icon{background:var(--tag-bg);color:var(--tag)}
+
+@media(prefers-reduced-motion:reduce){
+  .anime-card .anime-tag.on::before,.ar-tag.on::before,.aw-sx-tags .anime-tag.on::before,
+  #app:has(.aw-tabs) .wa-page-head h2::before,.wa-nav-item[data-page="anime"] .wa-nav-pill::after,.sn-tag::before{animation:none!important}
+  .dracin-card,.dracin-continue-card,.sn-shortcut{transition:none}
+}
+
+/* ============================================================
+   5. MENU BAWAH (HP): 5 menu utama + Lainnya, tidak lagi 9 ikon berdesakan
+   Di >=600px tata letak lama dipakai (sidebar / bar atas), tombol Lainnya disembunyikan.
+   ============================================================ */
+.wa-nav-more-btn{display:none}
+@media(max-width:599px){
+  #app .wa-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important;left:12px!important;right:12px!important;padding:8px 6px 7px!important;border-radius:24px!important;gap:0!important;
+    border:0!important;box-shadow:0 22px 40px -18px var(--shadow),inset 0 0 0 1px var(--line)!important;-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4)}
+  #app .wa-nav .wa-nav-item.wa-nav-more-item{display:none!important}
+  #app .wa-nav .wa-nav-more-btn{display:flex}
+  #app .wa-nav .wa-nav-item{gap:4px!important;padding:0!important}
+  #app .wa-nav .wa-nav-pill{width:100%!important;max-width:54px;height:32px!important;border-radius:12px!important}
+  #app .wa-nav .wa-nav-icon,#app .wa-nav .wa-nav-icon svg{width:22px!important;height:22px!important}
+  #app .wa-nav .wa-nav-label{font-size:10.5px!important;font-weight:700!important;letter-spacing:0!important;line-height:1.1;color:var(--soft)!important}
+  #app .wa-nav .wa-nav-item.active .wa-nav-label{color:var(--ink)!important;font-weight:800!important}
+  #app .wa-nav .wa-nav-item.active .wa-nav-pill{background:var(--ink-deep)!important;color:#fff!important;box-shadow:0 8px 14px -8px rgba(29,20,50,.8)!important}
+  body.dark #app .wa-nav .wa-nav-item.active .wa-nav-pill{background:#fff!important;color:var(--ink-deep)!important}
+  /* Stream tetap paling mencolok, aktif maupun tidak */
+  body #app .wa-nav .wa-nav-item[data-page="anime"] .wa-nav-pill{background:var(--sig)!important;color:#fff!important;box-shadow:0 10px 16px -8px var(--sig),inset 0 0 0 1px rgba(255,255,255,.3)!important}
+  body #app .wa-nav .wa-nav-item[data-page="anime"] .wa-nav-label{color:var(--sig)!important;font-weight:800!important}
+  /* Dracin & Komik punya aturan sempit sendiri; samakan */
+  #app:has(.dracin) .wa-nav,#app:has(.komik) .wa-nav{left:12px!important;right:12px!important}
+}
+@media(max-width:350px){#app .wa-nav .wa-nav-label{font-size:9.5px!important}#app .wa-nav .wa-nav-icon,#app .wa-nav .wa-nav-icon svg{width:20px!important;height:20px!important}}
+
+/* ---- sheet "Menu lainnya" ---- */
+.nav-more{padding:2px 2px 6px}
+.nav-more h2{margin:2px 40px 14px 0;font:700 22px/1.1 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em}
+.nav-more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nav-more-tile{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px;border:0;border-radius:18px;background:var(--chip);color:var(--ink);text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);transition:transform .15s}
+.nav-more-tile:active{transform:scale(.97)}
+.nav-more-tile strong{font:600 15px "Bricolage Grotesque",sans-serif}
+.nav-more-ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--ink-deep);color:#fff}
+body.dark .nav-more-ic{background:#fff;color:var(--ink-deep)}
+.nav-more-ic .wa-nav-icon,.nav-more-ic svg{width:21px;height:21px}
+.nav-more-tile.on{box-shadow:inset 0 0 0 2px var(--sig)}

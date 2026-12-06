@@ -1,0 +1,20 @@
+/* Overlay efek profil bergambar: lebar mengikuti kartu profil (maks 450px), menempel di atas kartu, tidak menangkap sentuhan. */
+.pfx-img{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(100%,450px);aspect-ratio:450/880;z-index:5;pointer-events:none;overflow:hidden}
+.pfx-img img{display:block;width:100%;height:100%;object-fit:fill;user-select:none;-webkit-user-drag:none}
+.pf-live .pfx-img{width:min(100%,360px)}
+/* Menu pilihan efek */
+.pfxp-cur{display:grid;gap:4px;padding:12px 14px;border-radius:18px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:12px}
+.pfxp-cur b{font:600 16px "Bricolage Grotesque",Nunito,sans-serif;color:var(--ink)}
+.pfxp-cur span{font-size:13px;line-height:1.45;color:var(--soft)}
+.pfxp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.pfxp-it{display:grid;gap:6px;padding:6px 6px 8px;border:0;border-radius:18px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:600 12.5px "Bricolage Grotesque",Nunito,sans-serif;text-align:center;cursor:pointer;min-width:0}
+.pfxp-it.on{box-shadow:inset 0 0 0 2px var(--pink)}
+.pfxp-it:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.pfxp-th{position:relative;display:block;width:100%;aspect-ratio:450/880;border-radius:13px;overflow:hidden;background:#1b1626}
+.pfxp-th img{display:block;width:100%;height:100%;object-fit:cover}
+.pfxp-th.none{display:grid;place-items:center;aspect-ratio:auto;height:100px;color:var(--soft);font-size:26px;background:var(--chip)}
+.pfxp-it>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfxp-act{display:flex;gap:10px;margin-top:12px}
+.pfxp-act .btn{flex:1;justify-content:center}
+.pf-live.has-fx{min-height:340px}
+.pfxp-act .btn:disabled{opacity:.5;cursor:default}

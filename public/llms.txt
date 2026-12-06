@@ -1,0 +1,23 @@
+# Alya Community
+
+> Alya Community adalah platform komunitas web Indonesia yang menggabungkan chat global & privat, story anggota, streaming anime & donghua, streaming drama pendek (Dracin), dan baca komik Webtoon dalam satu aplikasi web modern (PWA).
+
+## Fitur Utama
+- **Chat Komunitas & Private Chat**: Ruang obrolan publik, pesan privat, reply, emoji, stiker pribadi, mention, dan sistem role/level anggota.
+- **Anime & Donghua**: Katalog anime terbaru, jadwal tayang harian, pencarian judul, genre, trending mingguan, rekomendasi personal, dan pemutar streaming.
+- **Dracin (Drama Pendek)**: Katalog drama pendek vertikal pilihan, pencarian judul, filter kategori/peringkat/baru tayang, halaman detail episode, like, dan komentar.
+- **Komik Webtoon**: Katalog komik harian, jadwal rilis per hari, pencarian judul, pustaka favorit, dan pembaca chapter vertikal.
+- **Story & Timeline**: Berbagi cerita foto/video antar anggota lengkap dengan like, komentar, dan daftar penonton.
+
+## Halaman Penting
+- Beranda Aplikasi: /
+- Katalog Anime: /?tab=anime
+- Katalog Dracin: /?tab=dracin
+- Katalog Komik: /?tab=komik
+- Ruang Obrolan: /?tab=chat
+- Sitemap XML: /sitemap.xml
+- Panduan Crawler: /robots.txt
+
+## Bahasa & Wilayah
+- Bahasa utama: Bahasa Indonesia (id-ID)
+- Akses: Gratis, mendukung desktop dan perangkat mobile (PWA)

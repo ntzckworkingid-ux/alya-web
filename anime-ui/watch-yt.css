@@ -1,0 +1,149 @@
+/* V49: halaman nonton (stream) dibuat mirip referensi: pemutar penuh, info judul bulat, chip aksi,
+   daftar episode, komentar tanpa kartu dengan banner member di belakang. Warna ikut tema lewat variabel. */
+
+/* pemutar penuh selebar layar di HP */
+.aw-watch .aw-stage{border-radius:0}
+@media(max-width:700px){
+  .wa-fullscreen-sheet:has(.aw-watch){padding-inline:0!important}
+  .aw-watch{max-width:none!important;width:100%;min-width:0}
+}
+.aw-watch .aw-body{padding-inline:14px}
+
+/* info: poster bulat + judul + Episode • ditonton • tanggal */
+.aw-watch .aw-info{display:flex;align-items:center;gap:14px;margin:14px 0 0}
+.aw-tp{flex:none;position:relative;width:58px;height:58px;border-radius:50%;overflow:hidden;background:var(--chip)}
+.aw-tp>*{display:block;width:100%;height:100%;border-radius:50%}
+.aw-tp img{width:100%;height:100%;object-fit:cover}
+.aw-tm{min-width:0;display:grid;gap:7px}
+.aw-watch .aw-info h2{margin:0;font:500 clamp(17px,calc(var(--vw,1vw)*4.6),21px)/1.25 Nunito,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aw-watch .aw-metarow{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:2px 0;margin:0;font:500 13.5px Nunito,system-ui,sans-serif;color:var(--ink)}
+.aw-metarow span+span::before{content:"•";margin:0 9px;color:var(--soft)}
+
+/* chip aksi: suka/tidak suka, kualitas, download */
+.aw-watch .aw-pills{flex-wrap:nowrap;overflow-x:auto;padding:16px 0 6px;gap:10px}
+.aw-watch .aw-pill{height:48px;padding:0 20px;gap:10px;box-shadow:none;background:var(--chip);font:500 15.5px Nunito,system-ui,sans-serif}
+.aw-watch .aw-pill.split{padding:0}
+.aw-watch .aw-pill.qual{padding:0 22px}
+.aw-watch .aw-pill.split i{height:22px}
+.aw-watch .aw-status{margin:8px 0 0}
+
+/* daftar episode */
+.aw-watch .aw-eph{margin-top:24px;align-items:center}
+.aw-watch .aw-eph h3{margin:0;font:500 clamp(19px,calc(var(--vw,1vw)*5),23px) Nunito,system-ui,sans-serif}
+.aw-watch .aw-eph .aw-sort{padding:6px 0;border-radius:0;background:none;box-shadow:none;text-decoration:none;color:var(--tag);font:700 clamp(15px,calc(var(--vw,1vw)*4),18px) Nunito,system-ui,sans-serif}
+.aw-watch .aw-chiprow{padding:14px 0 6px;gap:10px}
+.aw-watch .aw-n{min-width:76px;height:60px;border-radius:18px;font:700 19px Nunito,system-ui,sans-serif;background:var(--chip)}
+.aw-watch .aw-n.on{background:var(--tag);color:#fff}
+
+/* komentar: judul + chip urutan (menu Populer / Terbaru) */
+.aw-watch .aw-comments{margin-top:28px}
+.aw-watch .aw-ch h3{font:500 clamp(19px,calc(var(--vw,1vw)*5),23px) Nunito,system-ui,sans-serif}
+.aw-sortw{position:relative;flex:none}
+.aw-sortchip{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border:0;border-radius:999px;background:var(--chip);color:var(--ink);font:600 15px Nunito,system-ui,sans-serif;cursor:pointer}
+.aw-smenu{position:absolute;z-index:30;right:0;top:calc(100% + 6px);min-width:150px;padding:6px;border-radius:16px;background:var(--glass-pop,#1d1a24);box-shadow:inset 0 0 0 1px var(--line),0 14px 30px -12px rgba(0,0,0,.6)}
+.aw-smenu[hidden]{display:none}
+.aw-smenu button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:11px 12px;border-radius:11px;font:600 14.5px Nunito,system-ui,sans-serif;cursor:pointer}
+.aw-smenu button.on{color:var(--tag);background:var(--chip)}
+
+/* kolom tulis komentar */
+.aw-watch .aw-comp{margin:16px 0 12px;min-height:58px;padding:8px 8px 8px 12px;border-radius:999px;background:var(--chip);box-shadow:none}
+.aw-watch .aw-in{font-size:17px}
+.aw-watch .aw-send{width:44px;height:44px;background:none;color:var(--soft)}
+.aw-watch .aw-send:not(:disabled){color:var(--tag);background:none}
+
+/* komentar tanpa kartu: selebar layar, banner member di belakang */
+.aw-watch .aw-cl{gap:0}
+.aw-watch .aw-th{display:block;margin-inline:-14px}
+.aw-watch .aw-c{border-radius:0;box-shadow:none;background:transparent;padding:16px 14px 12px}
+.aw-watch .aw-c.bn::before{opacity:.5;filter:saturate(1.1)}
+.aw-watch .aw-c.bn::after{background:var(--glass-pop);opacity:.5}
+.aw-watch .aw-c.re{margin-left:30px;border-radius:0;padding:12px 14px 10px}
+.aw-watch .aw-th+.aw-th{border-top:1px solid var(--line)}
+
+/* nameplate penuh: jadi latar seluruh kartu komentar (bukan strip di nama) */
+.aw-watch .aw-c.np-full{color:#fff;isolation:isolate}
+.aw-watch .aw-c.np-full::before{content:"";position:absolute;inset:0;z-index:0;background:var(--np) center/cover no-repeat;opacity:1;filter:none}
+.aw-watch .aw-c.np-full::after{content:"";position:absolute;inset:0;z-index:0;opacity:1;background:linear-gradient(90deg,rgba(8,6,16,.62),rgba(8,6,16,.3) 65%,rgba(8,6,16,.12))}
+.aw-watch .aw-c.np-full .aw-ct,.aw-watch .aw-c.np-full .aw-act,.aw-watch .aw-c.np-full .aw-time{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.aw-watch .aw-c.np-full .aw-act.on{color:#ff6b86}
+.aw-watch .aw-c.np-full .aw-who .display-tag{text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.aw-qtxt{display:inline-flex;gap:0;white-space:pre}
+
+/* komentar: nama + ikon di baris atas, role + level di baris bawah dan lebih kecil */
+.aw-watch .aw-who{display:grid;justify-items:start;gap:5px;margin-bottom:6px}
+.aw-watch .aw-w1,.aw-watch .aw-w2{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;min-width:0;max-width:100%}
+.aw-watch .aw-w2 .rbw{zoom:.7}
+.aw-watch .aw-w2 .lv{height:18px;padding:0 9px;font-size:10.5px}
+
+/* ================= PEMUTAR (kontrol) mirip referensi ================= */
+.aw-stage{--pl:rgba(20,18,26,.62);--acc:var(--tag,#ff5f9e)}
+.aw-stage .aw-ctl{padding:10px 12px 8px;background:linear-gradient(rgba(0,0,0,.5),transparent 28%,transparent 58%,rgba(0,0,0,.6))}
+
+/* atas: kembali, (judul di layar penuh), Kbps, cast, pip, pengaturan */
+.aw-stage .aw-top{position:relative;display:flex;align-items:center;gap:6px;width:100%}
+.aw-stage .aw-top>.aw-cb{flex:none;width:42px;min-width:42px;height:42px;background:none;border-radius:50%}
+.aw-stage .aw-top>.aw-cb:first-child{margin-left:-4px;margin-right:auto}
+.aw-stage .aw-tt{display:none;flex:1;min-width:0;height:auto;padding:0 4px;background:none;border-radius:0}
+.aw-stage .aw-tt b{font:600 17px Nunito,system-ui,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.aw-stage:fullscreen .aw-tt{display:flex}
+.aw-stage:fullscreen .aw-top>.aw-cb:first-child{margin-right:0}
+.aw-kb{position:absolute;left:50%;top:50px;transform:translateX(-50%);font:600 15px Nunito,system-ui,sans-serif;color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none;white-space:nowrap}
+.aw-kb:empty,.aw-stage:fullscreen .aw-kb{display:none}
+.aw-stage:fullscreen .aw-pipt{display:none}
+.aw-stage .aw-lockw{background:none;padding:0;height:auto}
+.aw-stage .aw-lock{width:42px;height:42px;background:none;border-radius:50%;display:grid;place-items:center}
+.aw-stage .aw-lock i{position:static;width:auto;height:auto;background:none;color:#fff;transform:none}
+.aw-stage .aw-lock i svg{width:24px;height:24px}
+.aw-stage .aw-lock[aria-pressed=true]{background:var(--acc)}
+
+/* tengah: sebelumnya, mundur 5, putar, maju 5, berikutnya */
+.aw-stage .aw-mid{flex:1;gap:clamp(8px,calc(var(--vw,1vw)*3.4),26px);width:100%;justify-content:center}
+.aw-stage .aw-mid .aw-cb{width:clamp(40px,calc(var(--vw,1vw)*12),54px);height:clamp(40px,calc(var(--vw,1vw)*12),54px);background:rgba(18,16,24,.62);border-radius:50%}
+.aw-stage .aw-mid .aw-cb.aw-play{width:clamp(56px,calc(var(--vw,1vw)*17),76px);height:clamp(56px,calc(var(--vw,1vw)*17),76px);background:rgba(18,16,24,.62)}
+.aw-stage:fullscreen .aw-mid{gap:clamp(30px,calc(var(--vw,1vw)*9),120px)}
+.aw-stage:fullscreen .aw-mid .aw-cb{width:70px;height:70px}
+.aw-stage:fullscreen .aw-mid .aw-cb.aw-play{width:96px;height:96px}
+
+/* bawah: bar progres + waktu (+ alat di layar penuh) */
+.aw-stage .aw-bot{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"s t f";align-items:center;gap:0 10px;width:100%;height:auto;padding:0;border-radius:0;background:none}
+.aw-bot>.aw-seekw{grid-area:s}.aw-bot>.aw-times{grid-area:t}.aw-bot>.aw-lt{grid-area:l}.aw-bot>.aw-rt{grid-area:r}.aw-bot>.aw-cb{grid-area:f}
+.aw-stage .aw-bot>.aw-cb{width:38px;min-width:38px;height:38px;border-radius:50%}
+.aw-times{display:inline-flex;gap:5px;align-items:center;font:600 14.5px Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.7);white-space:nowrap}
+.aw-sep{opacity:.75}
+.aw-stage .aw-t{font-size:inherit}
+.aw-stage .aw-seekw{height:26px}
+.aw-stage .aw-seekw::before{height:5px;margin-top:-2.5px;background:rgba(255,255,255,.28)}
+.aw-stage .aw-buf{height:5px;margin-top:-2.5px;background:color-mix(in srgb,var(--acc) 45%,transparent)}
+.aw-stage .aw-seek::-webkit-slider-runnable-track{height:5px;background:linear-gradient(90deg,var(--acc) var(--p),transparent var(--p))}
+.aw-stage .aw-seek::-moz-range-progress{height:5px;background:var(--acc)}
+.aw-stage .aw-seek::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6.5px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px rgba(0,0,0,.18)}
+.aw-stage .aw-seek::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--acc)}
+.aw-stage .aw-seek{z-index:2}
+/* penanda opening (kuning) dan ending di bar progres */
+.aw-mk{position:absolute;top:50%;height:5px;margin-top:-2.5px;border-radius:3px;pointer-events:none;z-index:1}
+.aw-mk[hidden]{display:none}
+.aw-mk.op{background:#ffc928}
+.aw-mk.ed{background:rgba(255,107,122,.95)}
+
+/* tombol Skip OP kuning, muncul saat opening berlangsung */
+.aw-skw{position:absolute;right:14px;bottom:62px;z-index:3}
+.aw-stage:fullscreen .aw-skw{right:26px;bottom:116px}
+.aw-stage .aw-skw .aw-sk{display:none;width:auto;min-width:0;height:40px;padding:0 16px;gap:8px;border-radius:999px;background:#ffc928;color:#1c1500;font:800 14.5px Nunito,system-ui,sans-serif;box-shadow:0 8px 18px -8px rgba(0,0,0,.7)}
+.aw-stage .aw-skw .aw-sk.on,.aw-stage .aw-skw .aw-sk.guess{display:inline-flex}
+.aw-stage .aw-skw .aw-sk.guess:not(.on){background:rgba(18,16,24,.7);color:#fff;box-shadow:none}
+
+/* layar penuh: baris kedua berisi waktu | suka | alat kanan | keluar layar penuh */
+.aw-stage:fullscreen .aw-ctl{padding:14px 26px 12px}
+.aw-stage:fullscreen .aw-bot{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"s s s s" "t l r f";gap:4px 14px}
+.aw-lt{display:none;align-items:center;gap:2px;padding-left:12px;margin-left:2px;border-left:1px solid rgba(255,255,255,.3)}
+.aw-rt{display:none;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.aw-stage:fullscreen .aw-lt,.aw-stage:fullscreen .aw-rt{display:flex}
+.aw-stage .aw-lt .aw-cb,.aw-stage .aw-rt .aw-cb{width:auto;min-width:40px;height:40px;padding:0 8px;gap:7px;display:inline-flex;align-items:center;border-radius:999px;font:600 16px Nunito,system-ui,sans-serif;white-space:nowrap}
+.aw-stage .aw-lt .aw-cb{width:42px;padding:0;justify-content:center}
+.aw-stage .aw-lt .aw-cb.on{color:var(--acc)}
+.aw-stage .aw-rt .aw-eps{padding:0 10px}
+.aw-stage .aw-rt .aw-qb{background:rgba(18,16,24,.5)}
+/* kunci layar: hanya tombol kunci yang tampak */
+.aw-stage.lk .aw-top>*:not(.aw-lockw){visibility:hidden}
+
+@media(max-width:420px){.aw-times{font-size:13px}.aw-kb{font-size:14px}}

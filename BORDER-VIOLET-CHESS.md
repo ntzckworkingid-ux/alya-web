@@ -1,0 +1,1 @@
+Border Violet Chess ditambahkan ke Edit Profil. Aset berasal dari gambar asli yang dikirim, bukan gambar AI. Area putih tengah dan luar dibuat transparan. Skala 1.58 terhadap diameter avatar; jika perlu, ubah scale di frames/violet-chess-setting.js. Tidak perlu perubahan Firestore Rules.

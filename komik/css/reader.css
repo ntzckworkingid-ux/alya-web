@@ -1,0 +1,12 @@
+/* pembaca */
+.kk-reader{margin:0 calc(-1 * var(--px,0px))}
+.kk-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--glass-pop);border-bottom:1px solid var(--line);transition:transform .22s var(--out-expo)}.kk-bar.away{transform:translateY(-110%)}
+.kk-bar-title{flex:1;min-width:0;display:flex;flex-direction:column}.kk-bar-title small{font-size:10.5px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kk-bar-title strong{font:600 14px "Bricolage Grotesque",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kk-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;color:var(--ink)}.kk-pct{font-size:12px;font-weight:800;color:var(--soft);font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+.kk-meter{position:sticky;top:52px;z-index:4;height:2px;background:var(--line)}.kk-meter i{display:block;height:100%;width:0;background:var(--tag)}
+.kk-strip{max-width:760px;margin:0 auto;background:#0e0b14}.kk-page{position:relative;min-height:240px;line-height:0}.kk-page.loading{background:#17121f}.kk-page img{display:block;width:100%;height:auto}
+.kk-retry{width:100%;min-height:140px;color:#cbbfe0!important;font-size:13px;line-height:1.4}
+.kk-end{max-width:760px;margin:0 auto;padding:30px 16px 110px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}.kk-end small{color:var(--soft);font-size:12px}.kk-end p{color:var(--soft);font-size:13px}
+.kk-dock{position:fixed;left:50%;bottom:calc(var(--dock,0px) + 12px);z-index:6;display:flex;gap:6px;width:min(560px,calc(100% - 20px));padding:6px;border-radius:14px;background:var(--glass-pop);border:1px solid var(--line);box-shadow:0 10px 30px -10px var(--shadow);transform:translateX(-50%);transition:transform .22s var(--out-expo),opacity .2s}.kk-dock.away{transform:translate(-50%,160%);opacity:0;pointer-events:none}
+.kk-nav{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:42px;padding:0 12px;border-radius:9px;font-size:13px;font-weight:700;background:var(--chip)!important;color:var(--ink);white-space:nowrap}.kk-nav.kk-primary{padding:0 14px}
+.kk-select{flex:1;min-width:0;border:0;border-radius:9px;background:var(--chip);color:var(--ink);font:inherit;font-size:13px;font-weight:600;padding:0 8px;text-align:center}

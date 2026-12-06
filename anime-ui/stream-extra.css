@@ -1,0 +1,23 @@
+/* Series Terkait (halaman detail) */
+.ad-rel{margin:22px 0 0}
+.ad-rel h3{margin:0 0 12px;font:700 22px "Bricolage Grotesque",sans-serif}
+.ad-rel-rail{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:0 2px 6px;scroll-snap-type:x proximity}
+.ad-rel-rail::-webkit-scrollbar{display:none}
+.ad-rel-card{position:relative;flex:none;width:min(78%,300px);aspect-ratio:16/9;border:0;border-radius:18px;overflow:hidden;padding:0;text-align:left;color:#fff;background:var(--chip);scroll-snap-align:start;cursor:pointer}
+.ad-rel-pic{position:absolute;inset:0;display:block}
+.ad-rel-pic>*,.ad-rel-pic img{width:100%;height:100%;object-fit:cover;border-radius:0}
+.ad-rel-card::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,.05) 65%)}
+.ad-rel-badge{position:absolute;z-index:2;top:10px;left:10px;padding:4px 12px;border-radius:999px;font:700 12px "Bricolage Grotesque",sans-serif;color:#fff;background:#3b82f6}
+.ad-rel-badge.mv{background:#f59e0b}.ad-rel-badge.dh{background:#e5484d}.ad-rel-badge.dk{background:#d6409f}
+.ad-rel-info{position:absolute;z-index:2;left:12px;right:12px;bottom:10px;display:flex;flex-direction:column;gap:3px}
+.ad-rel-info strong{font:700 15px "Bricolage Grotesque",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad-rel-meta{display:flex;align-items:center;gap:4px;font-size:12px;opacity:.9;min-height:14px}
+.ad-rel-meta svg{color:#fbbf24}
+/* Beranda Stream */
+.sh-upd{margin-top:6px}
+.sh-vlist{display:flex!important;flex-direction:column;gap:12px}
+.sh-more{width:100%;margin:12px 0 4px;justify-content:center}
+.sh-vlist .ar-row{grid-template-columns:118px minmax(0,1fr);gap:0;padding:0;border:0;border-radius:22px;overflow:hidden;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);min-height:160px;align-items:stretch}
+.sh-vlist .ar-row:last-child{border-bottom:0}
+.sh-vlist .ar-row>:first-child,.sh-vlist .ar-row .anime-poster{height:100%;width:100%;border-radius:0}
+.sh-vlist .ar-body{padding:14px 14px 12px;gap:6px}

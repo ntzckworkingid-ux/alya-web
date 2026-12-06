@@ -1,0 +1,73 @@
+/* Halaman Genre (Jelajahi). Warna dasar memakai token tema (--ink, --soft, --line, --tag); tiap kartu hanya menambah satu rona (--h). */
+.gn{--gn-s:62%;--gn-card-l:93%;--gn-card2-l:88%;--gn-edge:.42;margin:4px 0 8px}
+body.dark .gn{--gn-s:46%;--gn-card-l:25%;--gn-card2-l:17%;--gn-edge:.5}
+
+.gn-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 16px}
+.gn-head h2{margin:0;font:800 clamp(30px,calc(var(--vw,1vw)*9),40px)/1.05 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;color:var(--ink)}
+.gn-filter{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border:1px solid var(--line);border-radius:999px;background:var(--chip);color:var(--ink);font:700 15px Nunito,sans-serif;cursor:pointer;transition:transform .15s,background .2s}
+.gn-filter:active{transform:scale(.96)}
+
+.gn-list{display:flex;flex-direction:column;gap:14px;}
+
+.gn-card{position:relative;display:block;width:100%;height:104px;padding:0;overflow:hidden;text-align:left;cursor:pointer;
+  border:1px solid hsl(var(--h) calc(var(--gn-s) + 8%) 58% / var(--gn-edge));border-radius:26px;color:var(--ink);
+  background:linear-gradient(115deg,hsl(var(--h) var(--gn-s) var(--gn-card-l)),hsl(var(--h) calc(var(--gn-s) - 10%) var(--gn-card2-l)));
+  box-shadow:0 8px 22px hsl(var(--h) 50% 35% / .12);
+  transition:transform .18s var(--out-expo,ease),box-shadow .2s;animation:gn-in .5s var(--out-expo,ease) both;animation-delay:var(--d,0ms);-webkit-tap-highlight-color:transparent}
+.gn-card:active{transform:scale(.975)}
+.gn-card:focus-visible{outline:3px solid var(--lil);outline-offset:3px}
+.gn-txt{position:absolute;left:22px;top:20px;display:flex;flex-direction:column;gap:16px;max-width:50%;z-index:2}
+.gn-txt strong{font:800 22px/1.1 "Bricolage Grotesque",sans-serif;letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
+.gn-bar{display:block;width:34px;height:4px;border-radius:4px;background:hsl(var(--h) 85% 58%)}
+body.dark .gn-bar{background:hsl(var(--h) 88% 60%)}
+
+/* lima poster miring, saling menumpuk; yang paling kanan paling depan. Ukuran ikut lebar kartu (1 atau 2 kolom). */
+.gn-card{container-type:inline-size}
+.gn-fan{--w:min(23cqw,62px);position:absolute;right:calc(var(--w)*.14);top:0;bottom:0;width:calc(var(--w)*3)}
+.gn-p{position:absolute;top:50%;left:calc(var(--i)*var(--w)*.5);width:var(--w);aspect-ratio:2/3;border-radius:12px;overflow:hidden;
+  transform:translateY(-50%) translateY(calc((var(--i) - 2)*(var(--i) - 2)*1.6px)) rotate(calc(var(--i)*3.6deg - 7deg));
+  z-index:calc(var(--i) + 1);box-shadow:-5px 3px 12px rgba(0,0,0,.28);background:hsl(var(--h) 30% 40% / .35)}
+.gn-p:nth-child(1),.gn-p:nth-child(2){filter:brightness(.82) saturate(.9)}
+.gn-p img,.gn-p .anime-poster{display:block;width:100%;height:100%;object-fit:cover;border-radius:0}
+.gn-p.empty{background:linear-gradient(110deg,hsl(var(--h) 40% 50% / .4) 30%,hsl(var(--h) 55% 72% / .6) 50%,hsl(var(--h) 40% 50% / .4) 70%);background-size:220% 100%;animation:gn-sh 1.6s linear infinite}
+
+@keyframes gn-in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes gn-sh{to{background-position:-220% 0}}
+@media (max-width:340px){.gn-txt strong{font-size:19px}}
+@media (min-width:700px){.gn-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.gn-card{height:110px}}
+@media (prefers-reduced-motion:reduce){.gn-card,.gn-p.empty{animation:none}.gn-card,.gn-filter{transition:none}}
+body.lite .gn-card,body.lite .gn-p.empty{animation:none}
+body.lite .gn-card{box-shadow:none}
+
+/* banner beranda */
+.gn-ban{display:flex;align-items:center;gap:14px;margin:6px 0 26px;padding:18px 16px;border-radius:26px;color:#fff;background:linear-gradient(115deg,#7a56e6,#c15ec4 60%,#ee77ad);box-shadow:0 10px 26px rgba(150,80,200,.25)}
+body.dark .gn-ban{background:linear-gradient(115deg,#4f3a9e,#8a3f94 60%,#a8487a)}
+.gn-ban-i{flex:none;display:grid;place-items:center;width:44px;height:44px}
+.gn-ban-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.gn-ban-t strong{font:800 22px/1.15 "Bricolage Grotesque",sans-serif}
+.gn-ban-t small{font:600 14.5px/1.3 Nunito,sans-serif;opacity:.88}
+.gn-ban-b{flex:none;min-height:46px;padding:0 20px;border:0;border-radius:999px;background:#fff;color:#2b1d44;font:800 15px Nunito,sans-serif;cursor:pointer;transition:transform .15s}
+.gn-ban-b:active{transform:scale(.95)}
+.gn-ban-b:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (max-width:360px){.gn-ban{padding:14px 12px;gap:10px}.gn-ban-t strong{font-size:19px}.gn-ban-b{padding:0 14px}}
+
+/* layar penuh Jelajahi */
+.gn-screen{position:fixed;inset:0;z-index:130;display:flex;flex-direction:column;background:linear-gradient(160deg,var(--bg1),var(--bg2) 60%,var(--bg3));color:var(--ink);padding-top:env(safe-area-inset-top);animation:fade .18s both}
+.gn-top,.gn-tabs,.gn-body{width:100%;max-width:760px;margin:0 auto;box-sizing:border-box}
+.gn-top{flex:none;display:flex;align-items:center;gap:6px;padding:12px max(16px,env(safe-area-inset-right)) 10px max(8px,env(safe-area-inset-left))}
+.gn-top h2{flex:1;margin:0;font:800 clamp(30px,calc(var(--vw,1vw)*9),40px)/1.05 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em}
+.gn-back{flex:none;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}
+.gn-back:active{background:var(--chip)}
+.gn-tabs{flex:none;display:flex;gap:4px;width:fit-content;max-width:calc(100% - 28px);margin:6px 0 16px max(16px,env(safe-area-inset-left));padding:5px;border:1px solid var(--line);border-radius:999px;background:var(--chip)}
+.gn-tab{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border:0;border-radius:999px;background:none;color:var(--soft);font:700 16px Nunito,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.gn-tab.on{color:#fff;background:linear-gradient(110deg,#8a63f0,#e56fb2);box-shadow:0 6px 16px -6px rgba(200,90,170,.6)}
+.gn-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 max(16px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.gn-screen .gn-filter{flex:none}
+@media (min-width:700px){.gn-screen .gn-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* bagian genre di beranda */
+.gn-sec{margin:6px 0 26px}
+.gn-inline .gn-card{animation-delay:calc(var(--d,0ms)/2)}
+.gn-more{display:block;width:100%;min-height:48px;margin-top:14px;border:1px solid var(--line);border-radius:16px;background:var(--chip);color:var(--ink);font:700 15px Nunito,sans-serif;cursor:pointer}
+.gn-more:active{transform:scale(.98)}
+.gn-more:focus-visible{outline:3px solid var(--lil);outline-offset:3px}

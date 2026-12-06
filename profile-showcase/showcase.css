@@ -1,0 +1,99 @@
+/* Favorit profil. Kelas berawalan sc-. Memakai variabel tema Alya (--ink, --soft, --chip, --line, --sheet, --tag, --pink, --lil). */
+.sc{width:100%;max-width:420px;text-align:left;position:relative;z-index:4;margin-top:4px}
+.sc-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
+.sc-head h3{margin:0;font:700 17px/1.2 "Bricolage Grotesque",Nunito,sans-serif;color:var(--ink)}
+.sc-link{appearance:none;border:0;background:var(--chip);color:var(--tag);font:700 12.5px Nunito,sans-serif;padding:6px 14px;border-radius:99px;cursor:pointer}
+.sc-empty{appearance:none;width:100%;display:grid;gap:4px;text-align:left;padding:16px;border-radius:20px;border:1.5px dashed var(--line);background:var(--chip);color:var(--ink);cursor:pointer;font:inherit}
+.sc-empty b{font:700 15px "Bricolage Grotesque",Nunito,sans-serif}.sc-empty small{color:var(--soft);font:600 12.5px/1.4 Nunito,sans-serif}
+
+.sc-banner{appearance:none;border:0;padding:0;position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,var(--pink),var(--lil));color:#fff;text-align:left;cursor:pointer;box-shadow:0 18px 34px -18px var(--shadow);isolation:isolate;transition:transform .2s}
+button.sc-banner:active{transform:scale(.985)}
+.sc-banner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;z-index:-2}
+.sc-banner .sc-ph{position:absolute;inset:0;display:grid;place-items:center;font:700 64px "Bricolage Grotesque",sans-serif;opacity:.55;z-index:-2}
+.sc-scrim{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.05) 35%,rgba(10,5,20,.78))}
+.sc-kind{position:absolute;top:10px;left:10px;padding:4px 10px;border-radius:99px;font:700 11px Nunito,sans-serif;letter-spacing:.3px;background:rgba(20,10,35,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff}
+.sc-kind.sm{top:5px;left:5px;padding:2px 7px;font-size:9px}
+.sc-bt{position:absolute;left:14px;right:14px;bottom:12px;display:grid;gap:2px}
+.sc-bt small{font:700 10px Nunito,sans-serif;letter-spacing:1.6px;opacity:.82}
+.sc-bt b{font:700 20px/1.2 "Bricolage Grotesque",Nunito,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+
+.sc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.sc-card{appearance:none;border:0;background:none;padding:0;display:grid;gap:5px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;min-width:0}
+div.sc-card{cursor:default}
+.sc-poster{position:relative;display:block;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,var(--pink),var(--lil));box-shadow:0 10px 20px -12px var(--shadow);transition:transform .2s}
+button.sc-card:active .sc-poster{transform:scale(.95)}
+.sc-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.sc-ph{display:grid;place-items:center;width:100%;height:100%;font:700 28px "Bricolage Grotesque",sans-serif;color:#fff}
+.sc-card b{font:700 11.5px/1.25 Nunito,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.sc-card.add .sc-poster{background:var(--chip);border:1.5px dashed var(--line);box-shadow:none;display:grid;place-items:center}
+.sc-plus{font:600 26px "Bricolage Grotesque",sans-serif;color:var(--soft)}
+
+/* overlay editor + pemilih (di atas sheet profil) */
+.sc-ov{position:fixed;inset:0;z-index:95;display:grid;place-items:end center;background:rgba(20,10,35,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;transition:opacity .2s}
+.sc-ov.in{opacity:1}
+.sc-sheet{width:min(520px,100%);max-height:calc(var(--dvh,1dvh)*88);overflow:auto;background:var(--sheet);color:var(--ink);border-radius:28px 28px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(40px);transition:transform .32s var(--out-expo,ease);scrollbar-width:none;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.sc-sheet::-webkit-scrollbar{display:none}
+.sc-ov.in .sc-sheet{transform:none}
+.sc-ov.sc-pk{z-index:96}
+.sc-grab{display:block;width:42px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 12px}
+.sc-pwrap{display:grid;gap:12px}
+.sc-pwrap h2{margin:0;text-align:center;font:700 19px "Bricolage Grotesque",Nunito,sans-serif}
+.sc-hint{margin:6px 0;text-align:center;color:var(--soft);font:600 13px/1.45 Nunito,sans-serif}
+.sc-hint.left{text-align:left;margin:0}
+.sc-tabs{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px 1px}
+.sc-tabs::-webkit-scrollbar{display:none}
+.sc-tabs button{appearance:none;border:1px solid var(--line);background:var(--chip);color:var(--ink);height:34px;padding:0 15px;border-radius:99px;font:700 13px Nunito,sans-serif;white-space:nowrap;cursor:pointer;flex:none}
+.sc-tabs button.on{border-color:transparent;color:#fff;background:linear-gradient(135deg,var(--pink),var(--lil))}
+.sc-pbody{display:grid;gap:10px}
+.sc-search{display:block}
+.sc-search input,.sc-pbody>input{width:100%;box-sizing:border-box;height:46px;padding:0 16px;border-radius:16px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:600 15px Nunito,sans-serif;outline:0}
+.sc-search input:focus,.sc-pbody>input:focus{border-color:var(--lil);box-shadow:0 0 0 3px var(--tag-bg)}
+.sc-results{display:grid;gap:7px;max-height:calc(var(--dvh,1dvh)*46);overflow:auto;scrollbar-width:none}
+.sc-res,.sc-slot{appearance:none;display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:8px;border-radius:18px;border:1px solid var(--line);background:var(--chip);color:var(--ink);text-align:left;font:inherit;cursor:pointer;min-width:0}
+.sc-res:disabled{opacity:.5;cursor:default}
+.sc-res:not(:disabled):active{transform:scale(.985)}
+.sc-th{flex:none;width:44px;height:60px;border-radius:11px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,var(--pink),var(--lil));color:#fff}
+.sc-th img{width:100%;height:100%;object-fit:cover;display:block}
+.sc-th .sc-ph{font-size:20px}
+.sc-th.plus{background:none;border:1.5px dashed var(--line);color:var(--soft);font:600 24px "Bricolage Grotesque",sans-serif}
+.sc-rt{flex:1;min-width:0;display:grid;gap:2px}
+.sc-rt b{font:700 14.5px/1.25 Nunito,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sc-rt small{font:600 12px Nunito,sans-serif;color:var(--soft)}
+.sc-list{display:grid;gap:8px}
+.sc-slot{cursor:default}
+.sc-slot.blank{cursor:pointer;border-style:dashed}
+.sc-slot.main{border-color:var(--lil);background:var(--tag-bg)}
+.sc-ctl{display:flex;gap:2px;flex:none}
+.sc-ib{appearance:none;border:0;background:var(--chip);color:var(--ink);width:32px;height:32px;border-radius:10px;font:700 14px Nunito,sans-serif;cursor:pointer;display:grid;place-items:center}
+.sc-ib:disabled{opacity:.3;cursor:default}
+.sc-ib:not(:disabled):active{transform:scale(.9)}
+.sc-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.sc-btn{appearance:none;border:1px solid var(--line);background:var(--chip);color:var(--ink);height:46px;border-radius:16px;font:700 14px Nunito,sans-serif;cursor:pointer}
+.sc-btn.pri{border-color:transparent;color:#fff;background:linear-gradient(135deg,var(--pink),var(--lil))}
+.sc-btn:disabled{opacity:.6}
+.sc-mprev{display:grid;place-items:center;height:140px;border-radius:18px;border:1.5px dashed var(--line);background:var(--chip);color:var(--soft);font:600 13px Nunito,sans-serif;overflow:hidden}
+.sc-mprev img{height:100%;width:100%;object-fit:contain}
+.sc-set{display:grid;gap:12px}
+.sc-strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+@media(max-width:359px){.sc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sc-bt b{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.sc-ov,.sc-sheet{transition:none}}
+
+/* tombol Favorit di halaman detail (dracin, komik) */
+.sc-fav{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border:0;border-radius:999px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:600 15px "Bricolage Grotesque",Nunito,sans-serif;cursor:pointer;transition:transform .15s}
+.sc-fav:active{transform:scale(.96)}
+.sc-fav:disabled{opacity:.6;cursor:default}
+.sc-fav-i{font-size:17px;line-height:1}
+.sc-fav.on{background:var(--tag-bg,var(--chip));box-shadow:inset 0 0 0 1.5px var(--tag,var(--pink));color:var(--tag,var(--ink))}
+.dracin-fav{margin-top:12px}
+.kk-actions .sc-fav{grid-column:1/-1}
+
+/* pratinjau profil di atas halaman pengaturan: tetap terlihat saat menggulir pilihan */
+.pf-live-wrap{position:sticky;top:0;z-index:20;margin:0 0 14px;padding:6px 0 0;background:var(--sheet)}
+.pf.pf-live{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:0 12px 14px;border-radius:22px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);text-align:center;box-sizing:border-box}
+.pf.pf-live .pf-b{position:relative;z-index:1;align-self:stretch;width:calc(100% + 24px);height:84px;margin:0 -12px -36px;border-radius:0}
+.pf.pf-live .pf-a{position:relative;z-index:4;margin:0}
+.pf.pf-live .profile-tag-heading,.pf.pf-live .un2{position:relative;z-index:4;margin:0}
+
+/* mode hemat: pengganti blur */
+body.lite .sc-kind{background:rgba(20,10,35,.72)}
+body.lite .sc-ov{background:rgba(20,10,35,.62)}

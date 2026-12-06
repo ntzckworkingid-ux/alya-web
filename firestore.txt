@@ -1,0 +1,1037 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // =========================================================================
+    // ALYA COMMUNITY — HARDENED FIRESTORE SECURITY RULES (V3)
+    // - H-01: Wajib email_verified == true + profil member aktif (anti akun baru dump)
+    // - H-02: Daftar staf/founder dipisahkan ke config/staff (khusus staf) + custom claims
+    // - Anti-Dump: Semua allow list dibatasi request.query.limit <= N & deny list untuk koleksi sensitif
+    // - Media privat: Mendukung URL bertanda tangan server (/api/media/file?p=...&exp=...&s=...)
+    // - Catch-all: Default deny untuk seluruh path yang tidak didefinisikan eksplisit
+    // =========================================================================
+
+    function signedIn() { return request.auth != null; }
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+    function hasProfile() { return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid)); }
+    function me() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    function member() { return verified() && hasProfile() && !me().get('banned', false); }
+    function isSelf(u) { return verified() && request.auth.uid == u; }
+    function bounded(max) { return request.query.limit != null && request.query.limit <= max; }
+
+    function staffDocExists() { return exists(/databases/$(db)/documents/config/staff); }
+    function staffDoc() { return get(/databases/$(db)/documents/config/staff).data; }
+    function commDocExists() { return exists(/databases/$(db)/documents/config/community); }
+    function commDoc() { return get(/databases/$(db)/documents/config/community).data; }
+
+    // Founder utama & founder kedua (mendukung Firebase Custom Claims + config/staff + fallback config/community)
+    function pf() {
+      return verified() && (
+        request.auth.token.get('founder', false) == true
+        || (staffDocExists() && staffDoc().get('founderUid', '') == request.auth.uid)
+        || (commDocExists() && commDoc().get('founderUid', '') == request.auth.uid)
+      );
+    }
+    function f() {
+      return verified() && (
+        pf()
+        || (staffDocExists() && request.auth.uid in staffDoc().get('founderUids', []))
+        || (commDocExists() && request.auth.uid in commDoc().get('founderUids', []))
+      );
+    }
+    function isStaff() {
+      return f() || (verified() && (
+        request.auth.token.get('role', '') in ['founder', 'developer', 'admin', 'owner']
+        || (staffDocExists() && request.auth.uid in staffDoc().get('staffUids', []))
+      ));
+    }
+
+    function rp(r) { return exists(/databases/$(db)/documents/roles/$(r)) ? get(/databases/$(db)/documents/roles/$(r)).data.get('perms', []) : []; }
+    function has(p) { return member() && (f() || p in rp(me().get('role', 'member'))); }
+    function ok() { return member(); }
+    function chg() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function uref(n) { return /databases/$(db)/documents/usernames/$(n); }
+    function unameOk(u) { return !('username' in request.resource.data) || getAfter(uref(request.resource.data.username)).data.uid == u; }
+    function fresh() { return verified() && (!hasProfile() || !me().get('banned', false)); }
+
+    // Pesan bot: sambutan hanya member baru (2 menit sejak gabung), perpisahan hanya founder/staf blokir, atau balasan AIO.
+    function botOk() {
+      let d = request.resource.data;
+      return (d.type == 'bot' && d.get('ev', '') in ['welcome', 'goodbye'] && d.get('text', '').size() <= 200
+        && ((d.ev == 'welcome' && request.time < me().joined + duration.value(2, 'm')) || (d.ev == 'goodbye' && (f() || has('block')))))
+        || aioOk() || aiOk();
+    }
+
+    // Balasan Alya AI di chat grup (type 'ai'): nama tetap 'Alya', hanya field yang dikenal, teks 1-700 karakter.
+    function aiOk() {
+      let d = request.resource.data;
+      return d.type == 'ai' && d.get('ev', '') == 'ai' && d.get('name', '') == 'Alya'
+        && d.keys().hasOnly(['uid', 'name', 'type', 'ev', 'text', 'reply', 't'])
+        && d.get('text', '') is string && d.get('text', '').size() >= 1 && d.get('text', '').size() <= 700
+        && (!('reply' in d) || (d.reply is map && d.reply.keys().hasOnly(['id', 'name', 'text'])));
+    }
+
+    // URL media proxy bertanda tangan server
+    function pxOk(s) { return s is string && s.size() < 3000 && s.matches('/api/aio/media\\?u=[A-Za-z0-9_-]+&k=[vail]&s=[A-Za-z0-9_-]+'); }
+    function privMediaOk(s) { return s is string && s.size() < 1200 && s.matches('/api/media/file\\?p=[A-Za-z0-9._/%-]+&exp=[0-9]{9,12}&s=[A-Za-z0-9_-]{32,128}'); }
+
+    function aioOk() {
+      let d = request.resource.data;
+      return d.type == 'bot' && d.get('ev', '') == 'aio' && d.get('text', '').size() <= 200
+        && d.get('aio', null) is map
+        && d.aio.keys().hasOnly(['k', 'cmd', 'title', 'author', 'thumb', 'vid', 'imgs', 'aud', 'src', 'q', 'rows', 'txt'])
+        && d.aio.get('k', '') in ['menu', 'video', 'images', 'audio', 'find', 'am']
+        && d.aio.get('cmd', '') is string && d.aio.get('cmd', '').size() <= 12
+        && d.aio.get('title', '') is string && d.aio.get('title', '').size() <= 200
+        && d.aio.get('author', '') is string && d.aio.get('author', '').size() <= 80
+        && (!('thumb' in d.aio) || pxOk(d.aio.thumb))
+        && (!('vid' in d.aio) || pxOk(d.aio.vid))
+        && (!('aud' in d.aio) || pxOk(d.aio.aud))
+        && (!('src' in d.aio) || (d.aio.src is string && d.aio.src.size() <= 600 && d.aio.src.matches('https?://[^\\s]+')))
+        && (!('q' in d.aio) || (d.aio.q is string && d.aio.q.size() <= 120))
+        && (!('txt' in d.aio) || (d.aio.txt is string && d.aio.txt.size() <= 6000))
+        && (!('rows' in d.aio) || (d.aio.rows is string && d.aio.rows.size() < 60000 && !d.aio.rows.matches('(?s).*(https?:|//).*')))
+        && (!('imgs' in d.aio) || (d.aio.imgs is string && d.aio.imgs.size() < 40000 && d.aio.imgs.matches('(/api/aio/media\\?u=[A-Za-z0-9_-]+&k=i&s=[A-Za-z0-9_-]+\n?){1,20}')));
+    }
+
+    // Media hanya boleh: signed proxy server (/api/media/file?...), data:image kecil, atau legacy Supabase/Cloudinary milik situs sendiri.
+    function imgOk(s) {
+      return s is string && s.size() < 400000 && (
+        privMediaOk(s)
+        || s.matches('data:image/(png|jpeg|webp|gif);base64,.*')
+        || s.matches('https://yhpqfcbiutiswjbpkikr\\.supabase\\.co/storage/v1/object/public/.*')
+        || s.matches('https://res\\.cloudinary\\.com/.*')
+      );
+    }
+    function vidOk(s) {
+      return s is string && s.size() < 1200 && (
+        privMediaOk(s)
+        || s.matches('https://yhpqfcbiutiswjbpkikr\\.supabase\\.co/storage/v1/object/public/.*')
+        || s.matches('https://res\\.cloudinary\\.com/.*')
+      );
+    }
+    function optImg(k) { return !(k in request.resource.data) || imgOk(request.resource.data[k]); }
+
+    // Kolom yang boleh ada di dokumen user. IP dan email TIDAK boleh disimpan di dokumen user publik.
+    function userKeys() {
+      // create: semua kolom harus dikenal. update: hanya kolom yang DIUBAH yang diperiksa, supaya data lama tidak memblokir simpan lain.
+      return (resource == null ? request.resource.data.keys() : chg()).hasOnly([
+        'name', 'role', 'bio', 'banned', 'joined', 'username', 'photo', 'banner',
+        'bubble', 'frame', 'frameFx', 'nameTag', 'levelOverride', 'levelStyle',
+        'icons', 'profileEffect', 'profileEffectOpacity', 'pfBg', 'nameplate'
+      ]);
+    }
+    // sama(k): kolom k tidak berubah pada update. Nilai yang sudah tersimpan tidak divalidasi ulang (data lama / aturan lama tidak boleh memblokir simpan efek, border, dll).
+    function sama(k) { return resource != null && request.resource.data.get(k, null) == resource.data.get(k, null); }
+    function userVals() {
+      return (sama('name') || (request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 20))
+        && (sama('bio') || (request.resource.data.get('bio', '') is string && request.resource.data.get('bio', '').size() <= 120))
+        && (sama('photo') || optImg('photo')) && (sama('banner') || optImg('banner'))
+        && (sama('nameTag') || tagOk())
+        && ((sama('levelOverride') && sama('levelStyle')) || levelOk())
+        && (sama('icons') || iconsOk())
+        && ((sama('profileEffect') && sama('profileEffectOpacity')) || pfxOk())
+        && (sama('pfBg') || pfBgOk())
+        && (sama('nameplate') || nameplateOk());
+    }
+
+    function pfxOk() {
+      return (!('profileEffect' in request.resource.data)
+          || (request.resource.data.profileEffect in ['crimson-character', 'blackhole', 'sakura', 'snow', 'fireflies', 'hearts', 'embers', 'stardust', 'neon-rain', 'sakura-bloom', 'rgb-aura', 'aurora-glow', 'comets', 'rgb-sparks', 'reaching-hands', 'solar-seraph', 'moon-scales']
+              || (request.resource.data.profileEffect is string && request.resource.data.profileEffect.matches('c-[a-z0-9]{3,20}'))))
+        && (!('profileEffectOpacity' in request.resource.data) || (request.resource.data.profileEffectOpacity is number && request.resource.data.profileEffectOpacity >= 0 && request.resource.data.profileEffectOpacity <= 1));
+    }
+
+    function owns(k) { return exists(/databases/$(db)/documents/users/$(request.auth.uid)/inventory/$(k)); }
+    function lockOne(fld, pre) { return !(fld in request.resource.data) || request.resource.data[fld] == '' || request.resource.data[fld] == resource.data.get(fld, '') || (request.resource.data[fld] is string && request.resource.data[fld].size() <= 40 && owns(pre + request.resource.data[fld])); }
+    // nameplate: 'purple-eye' (bawaan) gratis; buatan founder (c-xxxx) harus ada di inventory sebagai plate_c-xxxx
+    function lockPlate() { return !('nameplate' in request.resource.data) || request.resource.data.nameplate == 'purple-eye' || lockOne('nameplate', 'plate_'); }
+    function lockOk() { return lockOne('frame', 'frame_') && lockOne('profileEffect', 'fx_') && lockPlate(); }
+
+    function pfBgOk() {
+      return !('pfBg' in request.resource.data) || (request.resource.data.pfBg is map
+        && request.resource.data.pfBg.keys().hasOnly(['m', 'a', 'b', 'ang'])
+        && request.resource.data.pfBg.m in ['s', 'g']
+        && request.resource.data.pfBg.a is string && request.resource.data.pfBg.a.matches('^#[0-9a-fA-F]{6}$')
+        && (!('b' in request.resource.data.pfBg) || (request.resource.data.pfBg.b is string && request.resource.data.pfBg.b.matches('^#[0-9a-fA-F]{6}$')))
+        && (!('ang' in request.resource.data.pfBg) || (request.resource.data.pfBg.ang is number && request.resource.data.pfBg.ang >= 0 && request.resource.data.pfBg.ang <= 360)));
+    }
+
+    function nameplateOk() { return !('nameplate' in request.resource.data) || (request.resource.data.nameplate is string && (request.resource.data.nameplate == 'purple-eye' || request.resource.data.nameplate.matches('c-[a-z0-9]{3,20}'))); }
+
+    function iconsOk() { return !('icons' in request.resource.data) || (request.resource.data.icons is list && request.resource.data.icons.size() <= 4 && request.resource.data.icons.hasOnly(['verified', 'crown', 'mascot', 'github'])); }
+
+    function levelOk() {
+      let n = request.resource.data.get('levelOverride', 1);
+      let s = request.resource.data.get('levelStyle', {});
+      return n is int && n >= 1 && n <= 99999 && s is map
+        && s.keys().hasOnly(['font', 'color1', 'color2'])
+        && s.get('font', 'Fredoka') is string && s.get('font', 'Fredoka').size() <= 40
+        && s.get('color1', '#ffd36e') is string && s.get('color1', '#ffd36e').matches('^#[0-9a-fA-F]{6}$')
+        && s.get('color2', '#ff66c4') is string && s.get('color2', '#ff66c4').matches('^#[0-9a-fA-F]{6}$');
+    }
+    function levelStaff() { return member() && (f() || me().get('role', 'member') == 'owner'); }
+
+    function tagOk() {
+      let t = request.resource.data.get('nameTag', {});
+      return t is map && t.keys().hasOnly(['font', 'color1', 'color2', 'anim', 'glow'])
+        && t.get('font', 'Fredoka') is string && t.get('font', 'Fredoka').size() <= 40
+        && t.get('color1', '#ffffff') is string && t.get('color1', '#ffffff').matches('^#[0-9a-fA-F]{6}$')
+        && t.get('color2', '#ffd17e') is string && t.get('color2', '#ffd17e').matches('^#[0-9a-fA-F]{6}$')
+        && t.get('anim', 'none') in ['none', 'flow', 'rainbow', 'shimmer', 'neon', 'wave', 'bounce', 'glitch', 'fire', 'sparkle']
+        && t.get('glow', false) is bool;
+    }
+
+    // config/gacha (hanya founder yang menulis): end = batas event (ms), tk = harga tiket (fragment), cpt = koin per tiket, dx = batas tukar tiket per hari,
+    // cap = hari maksimal koin menumpuk, hmax = batas aman koin per jam, inc = koin per hari per kartu (N,R,SR,S,SS,SSS+), dupe = koin item kembar, items = pool gacha item.
+    function gachaCfgShape(){
+      let d=request.resource.data;
+      return d.keys().hasOnly(['end','tk','cpt','dx','cap','hmax','inc','dupe','items','at'])
+        &&(!('end' in d)||(d.end is int&&d.end>0&&d.end<4102444800000))
+        &&(!('tk' in d)||(d.tk is int&&d.tk>=1&&d.tk<=9999))
+        &&(!('cpt' in d)||(d.cpt is int&&d.cpt>=1&&d.cpt<=999999))
+        &&(!('dx' in d)||(d.dx is int&&d.dx>=1&&d.dx<=999))
+        &&(!('cap' in d)||(d.cap is int&&d.cap>=1&&d.cap<=30))
+        &&(!('hmax' in d)||(d.hmax is int&&d.hmax>=1&&d.hmax<=10000000))
+        &&(!('inc' in d)||(d.inc is list&&d.inc.size()==6&&d.inc[0] is int&&d.inc[0]>=0&&d.inc[0]<=99999&&d.inc[1] is int&&d.inc[1]>=0&&d.inc[1]<=99999&&d.inc[2] is int&&d.inc[2]>=0&&d.inc[2]<=99999&&d.inc[3] is int&&d.inc[3]>=0&&d.inc[3]<=99999&&d.inc[4] is int&&d.inc[4]>=0&&d.inc[4]<=99999&&d.inc[5] is int&&d.inc[5]>=0&&d.inc[5]<=99999))
+        &&(!('dupe' in d)||(d.dupe is list&&d.dupe.size()==6&&d.dupe[0] is int&&d.dupe[0]>=0&&d.dupe[0]<=10000&&d.dupe[1] is int&&d.dupe[1]>=0&&d.dupe[1]<=10000&&d.dupe[2] is int&&d.dupe[2]>=0&&d.dupe[2]<=10000&&d.dupe[3] is int&&d.dupe[3]>=0&&d.dupe[3]<=10000&&d.dupe[4] is int&&d.dupe[4]>=0&&d.dupe[4]<=10000&&d.dupe[5] is int&&d.dupe[5]>=0&&d.dupe[5]<=10000))
+        &&(!('items' in d)||(d.items is map&&d.items.size()<=200));
+    }
+
+    // H-02: Dokumen staf sensitif (daftar founderUid/founderUids/staffUids) hanya bisa dibaca & diubah staf/founder.
+    match /config/staff {
+      allow read: if isStaff();
+      allow create, update: if f()
+        && request.resource.data.keys().hasOnly(['founderUid', 'founderUids', 'staffUids', 'updatedAt'])
+        && request.resource.data.get('founderUids', []).size() <= 1;
+      allow delete: if pf();
+    }
+
+    // config umum (community, shop): hanya get oleh akun terverifikasi (tidak boleh list semua config).
+    match /config/{d} {
+      allow get: if verified() && d != 'staff';
+      allow list: if f();
+      allow create: if d != 'staff' && (
+        (d == 'community' && verified() && !commDocExists() && request.resource.data.founderUid == request.auth.uid)
+        || (d == 'shop' && f() && shopShape())
+        || (d == 'gacha' && f() && gachaCfgShape())
+      );
+      allow update: if d != 'staff' && f()
+        && (pf() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['founderUid', 'founderUids']))
+        && (d != 'shop' || shopShape())
+        && (d != 'gacha' || gachaCfgShape())
+        && request.resource.data.get('founderUids', []).size() <= 1
+        && (!('groupBanner' in request.resource.data) || imgOk(request.resource.data.groupBanner))
+        && (!('groupBannerBorder' in request.resource.data) || request.resource.data.groupBannerBorder in ['none', 'gold', 'mint', 'violet', 'ocean', 'rgb', 'candy'])
+        && (!('saweriaUrl' in request.resource.data) || request.resource.data.saweriaUrl == '' || (request.resource.data.saweriaUrl is string && request.resource.data.saweriaUrl.size() <= 200 && request.resource.data.saweriaUrl.matches('https://(www\\.)?saweria\\.co/.*')));
+      allow delete: if d != 'staff' && pf();
+    }
+
+    function animeValid(a) {
+      return a is map && a.keys().hasAll(['id', 'title', 'image'])
+        && a.id is string && a.id.matches('[a-zA-Z0-9_-]{1,100}')
+        && a.title is string && a.title.size() > 0 && a.title.size() <= 200
+        && a.image is string && a.image.size() <= 2048
+        && (a.image == '' || a.image.matches('https://.*'));
+    }
+
+    match /users/{u}/animeFavorites/{animeId} {
+      allow read: if member();
+      allow create, update: if isSelf(u) && ok()
+        && request.resource.data.keys().hasOnly(['id', 'title', 'image', 'savedAt'])
+        && animeValid(request.resource.data) && request.resource.data.id == animeId
+        && request.resource.data.savedAt is timestamp;
+      allow delete: if isSelf(u) && ok();
+    }
+
+    function showcaseImgOk(i) {
+      return i is string && (i == ''
+        || (i.size() <= 2048 && (i.matches('https://.*') || i.matches('/api/(dracin|komik)/img\\?u=.*') || privMediaOk(i)))
+        || (i.size() <= 300000 && i.matches('data:image/(png|jpeg|webp|gif);base64,.*')));
+    }
+
+    match /users/{u}/showcase/{slot} {
+      allow read: if member();
+      allow create, update: if isSelf(u) && ok()
+        && slot in ['s1', 's2', 's3', 's4', 's5']
+        && request.resource.data.keys().hasOnly(['kind', 'id', 'title', 'image', 'savedAt'])
+        && request.resource.data.kind in ['anime', 'donghua', 'dracin', 'komik', 'lain']
+        && request.resource.data.id is string && request.resource.data.id.size() > 0 && request.resource.data.id.size() <= 600
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 200
+        && showcaseImgOk(request.resource.data.image)
+        && request.resource.data.savedAt is timestamp;
+      allow delete: if isSelf(u) && ok();
+    }
+
+    match /users/{u}/musicFavorites/{trackId} {
+      allow read: if member();
+      allow create, update: if isSelf(u) && ok()
+        && request.resource.data.keys().hasOnly(['id', 'title', 'artist', 'dur', 'image', 'savedAt'])
+        && request.resource.data.id == trackId && trackId.matches('(yt_[A-Za-z0-9_-]{11}|(netease|joox|bilibili)_[A-Za-z0-9_-]{1,160})')
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 200
+        && request.resource.data.artist is string && request.resource.data.artist.size() <= 200
+        && request.resource.data.dur is number && request.resource.data.dur >= 0 && request.resource.data.dur <= 86400
+        && request.resource.data.image is string && request.resource.data.image.size() <= 2048
+        && (request.resource.data.image == '' || request.resource.data.image.matches('https://.*') || request.resource.data.image.matches('/api/music\\?action=cover&.*'))
+        && request.resource.data.savedAt is timestamp;
+      allow delete: if isSelf(u) && ok();
+    }
+
+    match /users/{u}/musicPlaylists/{pid} {
+      allow read: if isSelf(u) && ok();
+      allow create, update: if isSelf(u) && ok()
+        && pid.matches('[A-Za-z0-9]{6,24}')
+        && request.resource.data.keys().hasOnly(['id', 'name', 'desc', 'tracks', 'createdAt', 'updatedAt'])
+        && request.resource.data.id == pid
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+        && request.resource.data.desc is string && request.resource.data.desc.size() <= 200
+        && request.resource.data.tracks is list && request.resource.data.tracks.size() <= 300
+        && request.resource.data.createdAt is number && request.resource.data.updatedAt is number;
+      allow delete: if isSelf(u) && ok();
+    }
+
+    match /users/{u}/animeProgress/{epId} {
+      allow read: if isSelf(u) && ok();
+      allow create, update: if isSelf(u) && ok() && epId.matches('[a-zA-Z0-9_-]{1,100}')
+        && request.resource.data.keys().hasOnly(['anime', 'title', 'image', 'ep', 'pos', 'dur', 'at'])
+        && request.resource.data.anime is string && request.resource.data.anime.matches('[a-zA-Z0-9_-]{1,100}')
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 200
+        && request.resource.data.image is string && request.resource.data.image.size() <= 2048
+        && (request.resource.data.image == '' || request.resource.data.image.matches('https://.*'))
+        && request.resource.data.ep is string && request.resource.data.ep.size() <= 30
+        && request.resource.data.pos is number && request.resource.data.pos >= 0 && request.resource.data.pos <= 100000
+        && request.resource.data.dur is number && request.resource.data.dur >= 0 && request.resource.data.dur <= 100000
+        && request.resource.data.at == request.time;
+      allow delete: if isSelf(u) && ok();
+    }
+
+    function selfOnly(a, b) {
+      return a is list && b is list && a.size() <= 5000 && a.size() == a.toSet().size()
+        && a.toSet().difference(b.toSet()).hasOnly([request.auth.uid])
+        && b.toSet().difference(a.toSet()).hasOnly([request.auth.uid]);
+    }
+    function epKeys() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['anime', 'likes', 'dislikes', 'viewers'])
+        && d.anime is string && d.anime.matches('[a-zA-Z0-9_-]{1,100}')
+        && !(request.auth.uid in d.get('likes', []) && request.auth.uid in d.get('dislikes', []));
+    }
+
+    match /animeEps/{ep} {
+      allow get: if member();
+      allow list: if member() && bounded(100);
+      allow create: if ok() && ep.matches('[a-zA-Z0-9_-]{1,100}') && epKeys()
+        && selfOnly(request.resource.data.get('likes', []), [])
+        && selfOnly(request.resource.data.get('dislikes', []), [])
+        && selfOnly(request.resource.data.get('viewers', []), []);
+      allow update: if ok() && epKeys() && request.resource.data.anime == resource.data.anime
+        && selfOnly(request.resource.data.get('likes', []), resource.data.get('likes', []))
+        && selfOnly(request.resource.data.get('dislikes', []), resource.data.get('dislikes', []))
+        && selfOnly(request.resource.data.get('viewers', []), resource.data.get('viewers', []));
+
+      match /comments/{c} {
+        allow get: if member();
+        allow list: if member() && bounded(200);
+        allow create: if ok()
+          && request.resource.data.keys().hasOnly(['uid', 'anime', 'text', 'parent', 't', 'likes'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.anime is string && request.resource.data.anime.matches('[a-zA-Z0-9_-]{1,100}')
+          && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 300
+          && (request.resource.data.parent == null || (request.resource.data.parent is string && request.resource.data.parent.size() <= 40))
+          && request.resource.data.t == request.time
+          && request.resource.data.likes == [];
+        allow update: if ok()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+          && selfOnly(request.resource.data.likes, resource.data.likes);
+        allow delete: if ok() && (resource.data.uid == request.auth.uid || has('delete'));
+      }
+    }
+
+    function trendShape(id) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['anime', 'title', 'image', 'day', 'n', 'at'])
+        && d.anime is string && d.anime.matches('[a-zA-Z0-9_-]{1,100}')
+        && d.day is string && d.day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && id == d.anime + '_' + d.day
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && d.image is string && d.image.size() <= 2048 && (d.image == '' || d.image.matches('https://.*'))
+        && d.n is int && d.at == request.time;
+    }
+
+    match /animeTrend/{id} {
+      allow get: if member();
+      allow list: if member() && bounded(600);
+      allow create: if ok() && trendShape(id) && request.resource.data.n == 1;
+      allow update: if ok() && trendShape(id) && request.resource.data.n == resource.data.n + 1
+        && request.resource.data.anime == resource.data.anime && request.resource.data.day == resource.data.day;
+    }
+
+    match /users/{u}/dracinProgress/{epId} {
+      allow read: if isSelf(u) && ok();
+      allow create, update: if isSelf(u) && ok() && epId.matches('[a-zA-Z0-9_-]{1,100}')
+        && request.resource.data.keys().hasOnly(['anime', 'title', 'image', 'ep', 'pos', 'dur', 'at'])
+        && request.resource.data.anime is string && request.resource.data.anime.matches('[a-zA-Z0-9_-]{1,100}')
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 200
+        && request.resource.data.image is string && request.resource.data.image.size() <= 2048
+        && (request.resource.data.image == '' || request.resource.data.image.matches('https://.*'))
+        && request.resource.data.ep is string && request.resource.data.ep.size() <= 30
+        && request.resource.data.pos is number && request.resource.data.pos >= 0 && request.resource.data.pos <= 100000
+        && request.resource.data.dur is number && request.resource.data.dur >= 0 && request.resource.data.dur <= 100000
+        && request.resource.data.at == request.time;
+      allow delete: if isSelf(u) && ok();
+    }
+
+    match /dracinEps/{ep} {
+      allow get: if member();
+      allow list: if member() && bounded(100);
+      allow create: if ok() && ep.matches('[a-zA-Z0-9_-]{1,100}') && epKeys()
+        && selfOnly(request.resource.data.get('likes', []), [])
+        && selfOnly(request.resource.data.get('dislikes', []), [])
+        && selfOnly(request.resource.data.get('viewers', []), []);
+      allow update: if ok() && epKeys() && request.resource.data.anime == resource.data.anime
+        && selfOnly(request.resource.data.get('likes', []), resource.data.get('likes', []))
+        && selfOnly(request.resource.data.get('dislikes', []), resource.data.get('dislikes', []))
+        && selfOnly(request.resource.data.get('viewers', []), resource.data.get('viewers', []));
+
+      match /comments/{c} {
+        allow get: if member();
+        allow list: if member() && bounded(200);
+        allow create: if ok()
+          && request.resource.data.keys().hasOnly(['uid', 'anime', 'text', 'parent', 't', 'likes'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.anime is string && request.resource.data.anime.matches('[a-zA-Z0-9_-]{1,100}')
+          && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 300
+          && (request.resource.data.parent == null || (request.resource.data.parent is string && request.resource.data.parent.size() <= 40))
+          && request.resource.data.t == request.time
+          && request.resource.data.likes == [];
+        allow update: if ok()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+          && selfOnly(request.resource.data.likes, resource.data.likes);
+        allow delete: if ok() && (resource.data.uid == request.auth.uid || has('delete'));
+      }
+    }
+
+    function wsShape() {
+      let n = request.resource.data;
+      return n.keys().hasOnly(['sec', 'd', 'dk', 'w', 'wk', 'm', 'mk', 'at'])
+        && n.sec is int && n.d is int && n.w is int && n.m is int
+        && n.dk is string && n.dk.size() == 10 && n.wk is string && n.wk.size() == 10 && n.mk is string && n.mk.size() == 7
+        && n.at == request.time;
+    }
+    function wsGrow() {
+      let n = request.resource.data;
+      let o = resource.data;
+      let delta = n.sec - o.sec;
+      return delta >= 1 && delta <= 120 && (request.time - o.at).seconds() + 10 >= delta
+        && n.d == (n.dk == o.dk ? o.d : 0) + delta && n.w == (n.wk == o.wk ? o.w : 0) + delta && n.m == (n.mk == o.mk ? o.m : 0) + delta;
+    }
+
+    // ---- Fragment: dompet, belanja Shop, inventory, profil stream ----
+    function shopShape() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['prices', 'at']) && d.get('prices', {}) is map && d.get('prices', {}).size() <= 400;
+    }
+    function fgRef(u) { return /databases/$(db)/documents/fragments/$(u); }
+    function fgDay() {
+      let t = request.time + duration.value(7, 'h');
+      return t.year() * 10000 + t.month() * 100 + t.day();
+    }
+    function fgShape() {
+      let n = request.resource.data;
+      return n.keys().hasOnly(['bal', 'earned', 'spent', 'ch', 'dn', 'dw', 'dc', 'dr', 'st', 'at'])
+        && n.bal is int && n.earned is int && n.spent is int && n.ch is int && n.dn is int && n.dw is int && n.dc is int
+        && n.bal >= 0 && n.spent >= 0 && n.ch >= 0 && n.dw >= 0 && n.dc >= 0
+        && n.get('dr', 0) is int && n.get('st', 0) is int && n.get('st', 0) >= 0 && n.get('st', 0) <= 7
+        && n.bal == n.earned - n.spent && n.at == request.time;
+    }
+    function fgKeep() { return request.resource.data.get('dr', 0) == resource.data.get('dr', 0) && request.resource.data.get('st', 0) == resource.data.get('st', 0); }
+    function fgSpend() {
+      let n = request.resource.data; let o = resource.data;
+      return n.spent > o.spent && n.earned == o.earned && n.ch == o.ch && n.dn == o.dn && n.dw == o.dw && n.dc == o.dc && fgKeep();
+    }
+    function fgWatch() {
+      let n = request.resource.data; let o = resource.data; let d = n.earned - o.earned;
+      return d >= 1 && d <= 5 && n.spent == o.spent && n.ch == o.ch && n.dn == fgDay() && n.dw <= 60 && fgKeep()
+        && (request.time - o.at).seconds() + 10 >= d * 240
+        && ((n.dn == o.dn && n.dw == o.dw + d && n.dc == o.dc) || (n.dn > o.dn && n.dw == d && n.dc == 0));
+    }
+    function fgComic() {
+      let n = request.resource.data; let o = resource.data;
+      return n.earned == o.earned + 2 && n.spent == o.spent && n.ch == o.ch + 1 && n.dn == fgDay() && n.dc <= 30 && fgKeep()
+        && (request.time - o.at).seconds() + 5 >= 40
+        && ((n.dn == o.dn && n.dc == o.dc + 2 && n.dw == o.dw) || (n.dn > o.dn && n.dc == 2 && n.dw == 0));
+    }
+    function fgDaily() {
+      let n = request.resource.data; let o = resource.data; let d = n.earned - o.earned;
+      let yday = request.time + duration.value(7, 'h') - duration.value(1, 'd');
+      let y = yday.year() * 10000 + yday.month() * 100 + yday.day();
+      let od = o.get('dr', 0); let os = o.get('st', 0); let ns = n.get('st', 0);
+      return n.get('dr', 0) == fgDay() && od < n.get('dr', 0) && n.spent == o.spent && n.ch == o.ch && n.dn == o.dn && n.dw == o.dw && n.dc == o.dc
+        && ((od == y && ((os < 7 && ns == os + 1) || (os >= 7 && ns == 1))) || (od != y && ns == 1))
+        && ((ns in [1, 2] && d == 5) || (ns in [3, 4] && d == 10) || (ns in [5, 6] && d == 15) || (ns == 7 && d == 30));
+    }
+
+    // ---- Misi harian (V34): hadiah Fragment atas syarat yang bisa dibuktikan dari dompet. Angka dicerminkan missions/model.mjs ----
+    // a login 3 (dompet.dr == hari ini) | b nonton 5 (dn == hari ini, dw >= 3) | c komik 5 (dn == hari ini, dc >= 6) | z bonus 10 (a, b, c sudah diklaim hari ini)
+    function msRef(u) { return /databases/$(db)/documents/missionState/$(u); }
+    function msOld(u, k) { return exists(msRef(u)) ? get(msRef(u)).data.get(k, 0) : 0; }
+    function msNew(u, k) { return getAfter(msRef(u)).data.get(k, 0); }
+    function msSame(u, x, y, z) { return msNew(u, x) == msOld(u, x) && msNew(u, y) == msOld(u, y) && msNew(u, z) == msOld(u, z); }
+    function fgMission(u) {
+      let n = request.resource.data; let o = resource.data; let d = n.earned - o.earned; let t = fgDay();
+      return n.spent == o.spent && n.ch == o.ch && n.dn == o.dn && n.dw == o.dw && n.dc == o.dc && fgKeep()
+        && ((d == 3 && o.get('dr', 0) == t && msNew(u, 'a') == t && msOld(u, 'a') < t && msSame(u, 'b', 'c', 'z'))
+          || (d == 5 && o.dn == t && o.dw >= 3 && msNew(u, 'b') == t && msOld(u, 'b') < t && msSame(u, 'a', 'c', 'z'))
+          || (d == 5 && o.dn == t && o.dc >= 6 && msNew(u, 'c') == t && msOld(u, 'c') < t && msSame(u, 'a', 'b', 'z'))
+          || (d == 10 && msOld(u, 'a') == t && msOld(u, 'b') == t && msOld(u, 'c') == t && msNew(u, 'z') == t && msOld(u, 'z') < t && msSame(u, 'a', 'b', 'c')));
+    }
+
+    // Dompet fragment: tiap member hanya bisa membaca miliknya sendiri; list penuh hanya founder.
+    match /fragments/{u} {
+      allow get: if isSelf(u) || f();
+      allow list: if f();
+      allow create: if ok() && fgShape()
+        && ((request.auth.uid == u && request.resource.data.earned == 0 && request.resource.data.spent == 0 && request.resource.data.ch == 0
+            && request.resource.data.dn == 0 && request.resource.data.dw == 0 && request.resource.data.dc == 0
+            && request.resource.data.get('dr', 0) == 0 && request.resource.data.get('st', 0) == 0) || f());
+      allow update: if fgShape()
+        && ((request.auth.uid == u && ok() && (fgSpend() || fgWatch() || fgComic() || fgDaily() || fgMission(u))) || f());
+      allow delete: if f();
+    }
+
+    // Saldo publik untuk leaderboard Tajir. Pemilik hanya boleh menulis angka yang SAMA dengan dompetnya (fragments/{uid}.bal); founder boleh mengisi semua.
+    function topShape() {
+      let n = request.resource.data;
+      return n.keys().hasOnly(['bal', 'at']) && n.bal is int && n.bal >= 0 && n.bal <= 100000000 && n.at == request.time;
+    }
+    match /fragmentTop/{u} {
+      allow get: if member();
+      allow list: if member() && bounded(60);
+      allow create, update: if topShape() && ((isSelf(u) && ok() && request.resource.data.bal == get(fgRef(u)).data.bal) || f());
+      allow delete: if f();
+    }
+
+    // Status klaim misi harian: tiap huruf = nomor hari WIB saat diklaim. Hanya boleh ditulis bersama kenaikan dompet (fgMission).
+    function msShape() {
+      let n = request.resource.data;
+      return n.keys().hasOnly(['a', 'b', 'c', 'z', 'at']) && n.a is int && n.b is int && n.c is int && n.z is int
+        && n.a >= 0 && n.b >= 0 && n.c >= 0 && n.z >= 0 && n.at == request.time
+        && getAfter(fgRef(request.auth.uid)).data.earned > get(fgRef(request.auth.uid)).data.earned;
+    }
+    match /missionState/{u} {
+      allow get: if isSelf(u) || f();
+      allow list: if f() && bounded(200);
+      allow create: if isSelf(u) && ok() && msShape()
+        && ((request.resource.data.a == fgDay() && request.resource.data.b == 0 && request.resource.data.c == 0 && request.resource.data.z == 0)
+          || (request.resource.data.b == fgDay() && request.resource.data.a == 0 && request.resource.data.c == 0 && request.resource.data.z == 0)
+          || (request.resource.data.c == fgDay() && request.resource.data.a == 0 && request.resource.data.b == 0 && request.resource.data.z == 0));
+      allow update: if isSelf(u) && ok() && msShape()
+        && ((request.resource.data.a == fgDay() && resource.data.a < fgDay() && request.resource.data.b == resource.data.b && request.resource.data.c == resource.data.c && request.resource.data.z == resource.data.z)
+          || (request.resource.data.b == fgDay() && resource.data.b < fgDay() && request.resource.data.a == resource.data.a && request.resource.data.c == resource.data.c && request.resource.data.z == resource.data.z)
+          || (request.resource.data.c == fgDay() && resource.data.c < fgDay() && request.resource.data.a == resource.data.a && request.resource.data.b == resource.data.b && request.resource.data.z == resource.data.z)
+          || (request.resource.data.z == fgDay() && resource.data.z < fgDay() && request.resource.data.a == resource.data.a && request.resource.data.b == resource.data.b && request.resource.data.c == resource.data.c));
+      allow delete: if f();
+    }
+
+    function shopHas(key) { return exists(/databases/$(db)/documents/config/shop) && (key in get(/databases/$(db)/documents/config/shop).data.get('prices', {})); }
+    function priceOk(kind, key, p) {
+      return (shopHas(key) && get(/databases/$(db)/documents/config/shop).data.prices[key] == p)
+        || (!shopHas(key) && ((kind == 'frame' && p == 300) || (kind == 'fx' && p == 500) || (kind == 'plate' && p == 200)));
+    }
+
+    match /users/{u}/inventory/{key} {
+      allow read: if isSelf(u) || f();
+      allow create: if isSelf(u) && ok()
+        && key.matches('(frame|fx|plate)_[a-z0-9-]{1,40}')
+        && request.resource.data.keys().hasOnly(['kind', 'id', 'price', 'at', 'src'])
+        && request.resource.data.kind in ['frame', 'fx', 'plate']
+        && request.resource.data.id is string && key == request.resource.data.kind + '_' + request.resource.data.id
+        && request.resource.data.price is int && request.resource.data.price >= 0 && request.resource.data.price <= 999999
+        && request.resource.data.at == request.time
+        && ((!('src' in request.resource.data)
+            && priceOk(request.resource.data.kind, key, request.resource.data.price)
+            && getAfter(fgRef(u)).data.spent == get(fgRef(u)).data.spent + request.resource.data.price
+            && getAfter(fgRef(u)).data.earned == get(fgRef(u)).data.earned)
+          // hadiah gacha item: gratis, hanya dalam batch yang menaikkan gachaState.ip (tarikan item membayar tiket)
+          || (request.resource.data.get('src','')=='gacha' && request.resource.data.price == 0
+            && getAfter(gcRef(u)).data.ip > gcIp(u)));
+      allow update, delete: if false;
+    }
+
+    match /streamProfiles/{u} {
+      allow get: if member();
+      allow list: if member() && bounded(100);
+      allow create, update: if isSelf(u) && ok()
+        && request.resource.data.keys().hasOnly(['bio', 'frame', 'fx', 'fxo', 'at'])
+        && request.resource.data.bio is string && request.resource.data.bio.size() <= 120
+        && request.resource.data.frame is string && request.resource.data.frame.size() <= 40
+        && (request.resource.data.frame == '' || f() || exists(/databases/$(db)/documents/users/$(u)/inventory/$('frame_' + request.resource.data.frame)))
+        && request.resource.data.fx is string && request.resource.data.fx.size() <= 40
+        && (request.resource.data.fx == '' || f() || exists(/databases/$(db)/documents/users/$(u)/inventory/$('fx_' + request.resource.data.fx)))
+        && request.resource.data.fxo is number && request.resource.data.fxo >= 0 && request.resource.data.fxo <= 1
+        && request.resource.data.at == request.time;
+      allow delete: if isSelf(u) && ok();
+    }
+
+    function ciOk() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['kind', 'name', 'src', 'still', 'scale', 'desc', 'at'])
+        && d.kind in ['frame', 'fx', 'plate']
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 24
+        && imgOk(d.src) && (!('still' in d) || imgOk(d.still))
+        && d.get('scale', 1.5) is number && d.get('scale', 1.5) >= 0.5 && d.get('scale', 1.5) <= 4
+        && d.get('desc', '') is string && d.get('desc', '').size() <= 120;
+    }
+
+    match /customItems/{id} {
+      allow get: if member();
+      allow list: if member() && bounded(120);
+      allow create, update: if f() && id.matches('c-[a-z0-9]{3,20}') && ciOk();
+      allow delete: if f();
+    }
+
+    // ---- Gacha kartu anime (event tahun baru) ----
+    // Semua saldo gacha ada di gachaState/{uid}: tk = tiket, co = koin, ct = waktu klaim koin terakhir, pulls/ps/pt = tarikan kartu dan pity,
+    // ip = tarikan item, ex/ed = tiket hasil tukar koin hari ini. Angka bawaan di bawah (gcCfg) harus sama dengan gacha/model.mjs CFG_DEFAULT
+    // (tiket 30 fragment, 500 koin per tiket, 10 tukar per hari, simpan 2 hari, batas 5000 koin per jam); founder bisa mengubahnya di config/gacha.
+    // Tanpa backend, acak dan jumlah pendapatan dihitung di klien. Rules hanya menjamin: tiket hanya bertambah dengan memotong Fragment sesuai
+    // harga atau menukar koin sesuai kurs, tiap tarikan memotong 1 tiket, koin hanya naik lewat klaim (dibatasi per jam) atau item kembar,
+    // dan jeda 2 detik antar tarikan. Rules TIDAK bisa membuktikan bahwa kartu/item benar-benar hasil acak. Kalau bernilai nyata, pindahkan ke server.
+    function gcRef(u){return /databases/$(db)/documents/gachaState/$(u);}
+    function gcCfgRef(){return /databases/$(db)/documents/config/gacha;}
+    function gcCfg(k,d){return exists(gcCfgRef())?get(gcCfgRef()).data.get(k,d):d;}
+    function gcPulls(u){return exists(gcRef(u))?get(gcRef(u)).data.get('pulls',0):0;}
+    function gcIp(u){return exists(gcRef(u))?get(gcRef(u)).data.get('ip',0):0;}
+    function gcShape(){
+      let n=request.resource.data;
+      return n.keys().hasOnly(['pulls','ps','pt','ip','tk','co','ct','ex','ed','at'])
+        &&n.keys().hasAll(['pulls','ps','pt','ip','tk','co','ct','ex','ed'])
+        &&n.pulls is int&&n.ps is int&&n.pt is int&&n.ip is int&&n.tk is int&&n.co is int&&n.ex is int&&n.ed is int&&n.ct is timestamp
+        &&n.pulls>=0&&n.ps>=0&&n.pt>=0&&n.ip>=0&&n.tk>=0&&n.co>=0&&n.ex>=0
+        &&n.ps<=9999&&n.pt<=9999&&n.tk<=1000000&&n.co<=100000000&&n.at==request.time;
+    }
+    // beli tiket: tiket naik 1..100, Fragment berkurang persis (tiket x harga), selebihnya tetap
+    function gcBuy(u){
+      let n=request.resource.data; let o=resource.data; let q=n.tk-o.get('tk',0);
+      return q>=1&&q<=100&&n.pulls==o.get('pulls',0)&&n.ps==o.get('ps',0)&&n.pt==o.get('pt',0)&&n.ip==o.get('ip',0)
+        &&n.co==o.get('co',0)&&n.ct==o.get('ct',n.ct)&&n.ex==o.get('ex',0)&&n.ed==o.get('ed',0)
+        &&getAfter(fgRef(u)).data.spent==get(fgRef(u)).data.spent+q*gcCfg('tk',30)
+        &&getAfter(fgRef(u)).data.earned==get(fgRef(u)).data.earned;
+    }
+    // tarik kartu / item: tiket turun sebanyak total tarikan (1..10); koin hanya boleh naik dari item kembar (maks 10000 per tarikan item)
+    function gcPull(){
+      let n=request.resource.data; let o=resource.data;
+      let dc=n.pulls-o.get('pulls',0); let di=n.ip-o.get('ip',0);
+      return dc>=0&&di>=0&&dc+di>=1&&dc+di<=10&&o.get('tk',0)-n.tk==dc+di
+        &&n.co>=o.get('co',0)&&n.co-o.get('co',0)<=10000*di
+        &&n.ct==o.get('ct',n.ct)&&n.ex==o.get('ex',0)&&n.ed==o.get('ed',0)
+        &&(dc>0||(n.ps==o.get('ps',0)&&n.pt==o.get('pt',0)))
+        &&(request.time-o.at).seconds()>=2;
+    }
+    // klaim koin: tiket dan tarikan tetap, minimal 60 detik sejak klaim terakhir, naik paling banyak hmax koin per jam (maks cap hari)
+    function gcClaim(){
+      let n=request.resource.data; let o=resource.data; let s=(request.time-o.get('ct',request.time)).seconds();
+      let eff=s>gcCfg('cap',2)*86400?gcCfg('cap',2)*86400:s;
+      return n.co>o.get('co',0)&&s>=60&&n.ct==request.time&&n.tk==o.get('tk',0)&&n.pulls==o.get('pulls',0)&&n.ps==o.get('ps',0)&&n.pt==o.get('pt',0)
+        &&n.ip==o.get('ip',0)&&n.ex==o.get('ex',0)&&n.ed==o.get('ed',0)
+        &&(n.co-o.get('co',0))*3600<=gcCfg('hmax',5000)*eff;
+    }
+    // tukar koin jadi tiket: kurs cpt, maks 50 per tukar, maks dx tiket per hari WIB
+    function gcExchange(){
+      let n=request.resource.data; let o=resource.data; let q=n.tk-o.get('tk',0);
+      return q>=1&&q<=50&&o.get('co',0)-n.co==q*gcCfg('cpt',500)&&n.ct==o.get('ct',n.ct)&&n.pulls==o.get('pulls',0)&&n.ps==o.get('ps',0)&&n.pt==o.get('pt',0)&&n.ip==o.get('ip',0)
+        &&n.ed==fgDay()&&n.ex<=gcCfg('dx',10)
+        &&((o.get('ed',0)==n.ed&&n.ex==o.get('ex',0)+q)||(o.get('ed',0)<n.ed&&n.ex==q));
+    }
+
+    match /gachaState/{u} {
+      allow get: if isSelf(u) || f();
+      allow list: if f() && bounded(200);
+      allow create: if isSelf(u) && ok() && gcShape()
+        && request.resource.data.pulls == 0 && request.resource.data.ps == 0 && request.resource.data.pt == 0 && request.resource.data.ip == 0
+        && request.resource.data.co == 0 && request.resource.data.ex == 0 && request.resource.data.ed == 0 && request.resource.data.ct == request.time
+        && request.resource.data.tk >= 1 && request.resource.data.tk <= 100
+        && getAfter(fgRef(u)).data.spent == get(fgRef(u)).data.spent + request.resource.data.tk * gcCfg('tk', 30)
+        && getAfter(fgRef(u)).data.earned == get(fgRef(u)).data.earned;
+      allow update: if isSelf(u) && ok() && gcShape() && (gcBuy(u) || gcPull() || gcClaim() || gcExchange());
+      allow delete: if f();
+    }
+    // Katalog kartu: dibuat founder. Rarity: N, R, SR, S, SS, SSS+. Gambar hanya dari sumber yang sama dengan foto profil (imgOk).
+    function gkOk(){
+      let d=request.resource.data;
+      return d.keys().hasOnly(['name','series','rarity','img','up','at'])
+        &&d.name is string&&d.name.size()>=1&&d.name.size()<=28
+        &&d.get('series','') is string&&d.get('series','').size()<=32
+        &&d.rarity in ['N','R','SR','S','SS','SSS+']
+        &&(!('img' in d)||d.img==''||imgOk(d.img))
+        &&d.get('up',false) is bool;
+    }
+    match /gachaCards/{id} {
+      allow get: if member();
+      allow list: if member() && bounded(300);
+      allow create, update: if f() && id.matches('k-[a-z0-9]{3,20}') && gkOk();
+      allow delete: if f();
+    }
+
+    // Kartu yang dimiliki: jumlah (n) hanya bertambah, dalam batch yang menaikkan gachaState.pulls minimal sebanyak kenaikan n.
+    match /users/{u}/cards/{id} {
+      allow get: if isSelf(u) || f();
+      allow list: if (isSelf(u) || f()) && bounded(300);
+      allow create: if isSelf(u) && ok() && id.matches('k-[a-z0-9]{3,20}')
+        && request.resource.data.keys().hasOnly(['n', 'at']) && request.resource.data.n is int
+        && request.resource.data.n >= 1 && request.resource.data.n <= 10 && request.resource.data.at == request.time
+        && getAfter(gcRef(u)).data.pulls - gcPulls(u) >= request.resource.data.n;
+      allow update: if isSelf(u) && ok()
+        && request.resource.data.keys().hasOnly(['n', 'at']) && request.resource.data.n is int
+        && request.resource.data.n > resource.data.n && request.resource.data.n - resource.data.n <= 10 && request.resource.data.at == request.time
+        && getAfter(gcRef(u)).data.pulls - gcPulls(u) >= request.resource.data.n - resource.data.n;
+      allow delete: if f();
+    }
+
+    match /watchStats/{u} {
+      allow get: if isSelf(u) || member();
+      allow list: if member() && bounded(120);
+      allow create: if isSelf(u) && ok() && wsShape()
+        && request.resource.data.sec >= 1 && request.resource.data.sec <= 120
+        && request.resource.data.d == request.resource.data.sec && request.resource.data.w == request.resource.data.sec && request.resource.data.m == request.resource.data.sec;
+      allow update: if isSelf(u) && ok() && wsShape() && wsGrow();
+    }
+
+    // H-01 & Anti-Dump: Hanya member terverifikasi yang dapat membaca profil; list dibatasi <= 200.
+    match /users/{u} {
+      allow get: if isSelf(u) || member();
+      allow list: if member() && (f() || bounded(200));
+      allow create: if isSelf(u) && request.resource.data.role == 'member'
+        && request.resource.data.banned == false && request.resource.data.joined == request.time
+        && userKeys() && userVals() && unameOk(u);
+      allow update: if f()
+        || (levelStaff() && chg().hasOnly(['levelOverride', 'levelStyle']) && userKeys() && userVals() && resource.data.role != 'founder')
+        || (isSelf(u) && !resource.data.get('banned', false) && !chg().hasAny(['role', 'banned', 'joined', 'levelOverride', 'levelStyle', 'icons'])
+            && userKeys() && userVals() && lockOk() && (!('username' in chg()) || unameOk(u)))
+        || (has('block') && chg().hasOnly(['banned']) && resource.data.role != 'founder' && !('block' in rp(resource.data.role)))
+        || (has('setrole') && chg().hasOnly(['role']) && resource.data.role != 'founder' && request.resource.data.role != 'founder');
+
+      // Data sensitif (alamat IP): hanya pemilik, founder, dan staf dengan izin banip.
+      match /private/{d} {
+        allow read: if isSelf(u) || f() || has('banip');
+        allow create, update: if (isSelf(u) && d == 'info' && ok()
+            && request.resource.data.keys().hasOnly(['ip', 't'])
+            && request.resource.data.ip is string && request.resource.data.ip.size() <= 45) || f();
+        allow delete: if f();
+      }
+
+      // Stiker pribadi: hanya pemiliknya (get/list).
+      match /stickers/{s} {
+        allow read: if isSelf(u) || f();
+        allow create, update: if isSelf(u) && ok() && imgOk(request.resource.data.img);
+        allow delete: if isSelf(u) && ok();
+      }
+    }
+
+    function stOk() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['uid', 'name', 't', 'type', 'text', 'font', 'a', 'b', 'c', 'fs', 'img', 'vid', 'w', 'h'])
+        && d.type in ['text', 'img', 'video']
+        && d.get('name', '').size() <= 40 && d.get('text', '').size() <= 300 && d.get('font', '').size() <= 40
+        && d.get('a', '#000000').matches('#[0-9a-fA-F]{6}') && d.get('b', '#000000').matches('#[0-9a-fA-F]{6}') && d.get('c', '#ffffff').matches('#[0-9a-fA-F]{6}')
+        && d.get('fs', 2) in [1, 2, 3]
+        && (d.type != 'text' || d.get('text', '').size() > 0)
+        && (d.type != 'img' || ('img' in d && imgOk(d.img)))
+        && (d.type != 'video' || ('vid' in d && vidOk(d.vid)))
+        && (!('img' in d) || imgOk(d.img)) && (!('vid' in d) || vidOk(d.vid));
+    }
+
+    function pmParticipants(p) { return p is list && p.size() == 2 && p[0] is string && p[1] is string && p[0] != p[1]; }
+    function pmRoomValid(room, p) { return pmParticipants(p) && room == (p[0] + '_' + p[1]) && p[0] < p[1]; }
+    function pmMember(p) { return member() && request.auth.uid in p; }
+
+    match /presence/{uid} {
+      allow get: if member();
+      allow list: if member() && bounded(120);
+      allow create, update: if isSelf(uid) && ok()
+        && request.resource.data.keys().hasOnly(['uid', 'seenAt'])
+        && request.resource.data.uid == uid && request.resource.data.seenAt == request.time;
+      allow delete: if isSelf(uid);
+    }
+
+    match /privateChats/{room} {
+      allow get: if member() && (f() || pmMember(resource.data.participants));
+      allow list: if member() && (f() || (pmMember(resource.data.participants) && bounded(100)));
+      allow create: if ok() && pmRoomValid(room, request.resource.data.participants)
+        && pmMember(request.resource.data.participants)
+        && request.resource.data.keys().hasOnly(['participants', 'createdAt', 'updatedAt'])
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow update: if ok() && pmMember(resource.data.participants)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updatedAt', 'lastMessage', 'lastSender'])
+        && (!('lastMessage' in request.resource.data) || (request.resource.data.lastMessage is string && request.resource.data.lastMessage.size() <= 160))
+        && (!('lastSender' in request.resource.data) || request.resource.data.lastSender == request.auth.uid)
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow get: if member() && (f() || pmMember(get(/databases/$(db)/documents/privateChats/$(room)).data.participants));
+        allow list: if member() && bounded(200) && (f() || pmMember(get(/databases/$(db)/documents/privateChats/$(room)).data.participants));
+        allow create: if ok()
+          && exists(/databases/$(db)/documents/privateChats/$(room))
+          && pmMember(get(/databases/$(db)/documents/privateChats/$(room)).data.participants)
+          && request.resource.data.keys().hasOnly(['uid', 'text', 't', 'type', 'img', 'vid', 'story'])
+          && request.resource.data.uid == request.auth.uid
+          && (!('text' in request.resource.data) || (request.resource.data.text is string && request.resource.data.text.size() <= 2000))
+          && (!('img' in request.resource.data) || imgOk(request.resource.data.img))
+          && (!('vid' in request.resource.data) || vidOk(request.resource.data.vid))
+          && (!('type' in request.resource.data) || request.resource.data.type in ['img', 'gif', 'video', 'sticker'])
+          && (!('story' in request.resource.data) || (request.resource.data.story is map && request.resource.data.story.keys().hasOnly(['id', 'preview', 'owner', 'thumb', 'type']) && request.resource.data.story.id is string && request.resource.data.story.id.size() <= 150 && request.resource.data.story.preview is string && request.resource.data.story.preview.size() <= 100 && (!('owner' in request.resource.data.story) || request.resource.data.story.owner is string) && (!('thumb' in request.resource.data.story) || (request.resource.data.story.thumb is string && request.resource.data.story.thumb.size() <= 2048)) && (!('type' in request.resource.data.story) || request.resource.data.story.type is string)))
+          && (('text' in request.resource.data && request.resource.data.text.size() > 0) || ('img' in request.resource.data) || ('vid' in request.resource.data))
+          && request.resource.data.t == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    match /stories/{s} {
+      allow get: if member();
+      allow list: if member() && bounded(80);
+      allow create: if ok() && request.resource.data.uid == request.auth.uid && request.resource.data.t == request.time && stOk();
+      allow delete: if ok() && (f() || has('delete') || resource.data.uid == request.auth.uid);
+
+      function storyOwner() { return get(/databases/$(db)/documents/stories/$(s)).data.uid == request.auth.uid; }
+
+      match /views/{u} {
+        allow read: if member() && storyOwner();
+        allow create: if isSelf(u) && ok() && !storyOwner()
+          && request.resource.data.keys().hasOnly(['uid', 't']) && request.resource.data.uid == u && request.resource.data.t == request.time;
+      }
+      match /likes/{u} {
+        allow read: if member() && (request.auth.uid == u || storyOwner());
+        allow create: if isSelf(u) && ok()
+          && request.resource.data.keys().hasOnly(['uid', 't']) && request.resource.data.uid == u && request.resource.data.t == request.time;
+        allow delete: if isSelf(u) && ok();
+      }
+    }
+
+    match /messages/{m} {
+      allow get: if member();
+      allow list: if member() && bounded(100);
+      allow create: if ok() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.t == request.time
+        && request.resource.data.get('name', '').size() <= 40
+        && request.resource.data.get('text', '').size() <= 1000
+        && (!('anime' in request.resource.data) || (animeValid(request.resource.data.anime) && request.resource.data.anime.keys().hasOnly(['id', 'title', 'image'])))
+        && (!(request.resource.data.get('type', '') in ['bot', 'sys', 'ai']) || botOk())
+        && (!('img' in request.resource.data) || imgOk(request.resource.data.img))
+        && (!('vid' in request.resource.data) || vidOk(request.resource.data.vid));
+      allow delete: if ok() && (f() || has('delete') || resource.data.uid == request.auth.uid);
+      allow update: if ok()
+        && chg().hasOnly(['reactions', 'viewed'])
+        && request.resource.data.get('reactions', {}).diff(resource.data.get('reactions', {})).affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.get('viewed', {}).diff(resource.data.get('viewed', {})).affectedKeys().hasOnly([request.auth.uid])
+        && (!(request.auth.uid in request.resource.data.get('reactions', {})) || (request.resource.data.reactions[request.auth.uid] is string && request.resource.data.reactions[request.auth.uid].size() >= 1 && request.resource.data.reactions[request.auth.uid].size() <= 16 && !request.resource.data.reactions[request.auth.uid].matches('.*[A-Za-z0-9<>].*')))
+        && (!(request.auth.uid in request.resource.data.get('viewed', {})) || request.resource.data.viewed[request.auth.uid] == true);
+    }
+
+    match /pushSubs/{d} {
+      allow read: if member() && (f() || resource.data.uid == request.auth.uid);
+      allow create, update: if ok() && request.resource.data.keys().hasOnly(['uid', 'sub', 't'])
+        && request.resource.data.uid == request.auth.uid && d.matches(request.auth.uid + '_[A-Za-z0-9]{8,64}')
+        && request.resource.data.sub is string && request.resource.data.sub.size() <= 2000 && request.resource.data.t == request.time;
+      allow delete: if member() && (f() || resource.data.uid == request.auth.uid);
+    }
+
+    match /broadcasts/{b} {
+      allow get: if member();
+      allow list: if member() && bounded(60);
+      allow create: if f() && request.resource.data.keys().hasOnly(['title', 'text', 'kind', 'quiet', 'by', 'name', 't'])
+        && request.resource.data.get('kind', 'info') in ['update', 'maintenance', 'info', 'event']
+        && request.resource.data.get('quiet', false) is bool
+        && request.resource.data.title is string && request.resource.data.title.size() >= 1 && request.resource.data.title.size() <= 60
+        && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 300
+        && request.resource.data.by == request.auth.uid && request.resource.data.get('name', '').size() <= 40
+        && request.resource.data.t == request.time;
+      allow delete: if f();
+    }
+
+    match /typing/{u} {
+      allow get: if member();
+      allow list: if member() && bounded(60);
+      allow create, update: if isSelf(u) && ok()
+        && request.resource.data.keys().hasOnly(['name', 't'])
+        && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 40
+        && request.resource.data.t == request.time;
+      allow delete: if isSelf(u);
+    }
+
+    match /pins/{m} {
+      allow get: if member();
+      allow list: if member() && bounded(60);
+      allow create: if ok() && has('pin') && request.resource.data.keys().hasOnly(['text', 'name', 'by', 't'])
+        && request.resource.data.by == request.auth.uid && request.resource.data.get('text', '').size() <= 120 && request.resource.data.get('name', '').size() <= 40;
+      allow delete: if ok() && has('pin');
+    }
+
+    match /stats/{u} {
+      allow get: if isSelf(u) || member();
+      allow list: if member() && bounded(120);
+      allow create: if isSelf(u) && ok()
+        && request.resource.data.keys().hasOnly(['all', 'd', 'dk', 'w', 'wk', 'm', 'mk'])
+        && request.resource.data.all == 1 && request.resource.data.d == 1 && request.resource.data.w == 1 && request.resource.data.m == 1;
+      allow update: if isSelf(u) && ok()
+        && request.resource.data.keys().hasOnly(['all', 'd', 'dk', 'w', 'wk', 'm', 'mk'])
+        && request.resource.data.all == resource.data.all + 1
+        && request.resource.data.d >= 1 && request.resource.data.d <= resource.data.d + 1
+        && request.resource.data.w >= 1 && request.resource.data.w <= resource.data.w + 1
+        && request.resource.data.m >= 1 && request.resource.data.m <= resource.data.m + 1;
+    }
+
+    // Username unik: hanya get per-dokumen untuk cek ketersediaan, tidak boleh di-list bebas.
+    match /usernames/{n} {
+      allow get: if verified();
+      allow list: if f();
+      allow create: if verified() && n.matches('^[a-z0-9._]{3,20}$')
+        && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid && fresh();
+      allow delete: if verified() && (f()
+        || (resource.data.uid == request.auth.uid && getAfter(/databases/$(db)/documents/users/$(request.auth.uid)).data.get('username', '') != n));
+    }
+
+    match /stickers/{s} {
+      allow get: if member();
+      allow list: if member() && bounded(120);
+      allow write: if f();
+    }
+
+    match /roles/{r} {
+      allow get: if member();
+      allow list: if member() && bounded(60);
+      allow write: if f();
+    }
+
+    match /bans/{b} {
+      allow get: if verified();
+      allow list: if has('banip');
+      allow write: if has('banip');
+    }
+
+    match /timelinePosts/{postId} {
+      allow get: if member();
+      allow list: if member() && bounded(60);
+      allow create: if ok() && request.resource.data.keys().hasOnly(['uid', 'text', 'img', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() <= 2000
+        && (!('img' in request.resource.data) || imgOk(request.resource.data.img))
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if ok() && (resource.data.uid == request.auth.uid || f());
+
+      match /likes/{uid} {
+        allow read: if member();
+        allow create: if isSelf(uid) && ok()
+          && request.resource.data.keys().hasOnly(['uid', 'at'])
+          && request.resource.data.uid == uid && request.resource.data.at == request.time;
+        allow delete: if isSelf(uid) && ok();
+        allow update: if false;
+      }
+      match /comments/{commentId} {
+        allow get: if member();
+        allow list: if member() && bounded(200);
+        allow create: if ok() && request.resource.data.keys().hasOnly(['uid', 'text', 'createdAt', 'parentId'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000
+          && request.resource.data.parentId is string && request.resource.data.parentId.size() <= 150
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if ok() && (resource.data.uid == request.auth.uid || f());
+      }
+    }
+
+    match /voice/{room} {
+      match /members/{u} {
+        allow read: if member();
+        allow create, update: if isSelf(u) && ok() && room.matches('[a-z0-9-]{1,24}')
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'muted', 'deaf', 'sharing', 'joinedAt', 'hb'])
+          && request.resource.data.uid == u
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && request.resource.data.muted is bool && request.resource.data.deaf is bool && request.resource.data.sharing is bool
+          && request.resource.data.joinedAt is timestamp
+          && request.resource.data.hb == request.time;
+        allow delete: if member() && (u == request.auth.uid || f());
+      }
+      match /signals/{s} {
+        allow create: if ok() && room.matches('[a-z0-9-]{1,24}')
+          && request.resource.data.keys().hasOnly(['from', 'to', 'type', 'data', 't'])
+          && request.resource.data.from == request.auth.uid
+          && request.resource.data.to is string && request.resource.data.to.size() <= 64
+          && request.resource.data.type in ['desc', 'ice']
+          && request.resource.data.data is string && request.resource.data.data.size() <= 9000
+          && request.resource.data.t == request.time;
+        allow read, delete: if member() && resource.data.to == request.auth.uid;
+      }
+      match /watch/{d} {
+        allow read: if member();
+        allow create, update: if ok() && room.matches('[a-z0-9-]{1,24}') && d == 'state'
+          && request.resource.data.keys().hasOnly(['url', 'title', 'playing', 'pos', 'at', 'by', 'seq'])
+          && request.resource.data.url is string && request.resource.data.url.size() <= 1000 && request.resource.data.url.matches('https://[^\\s]+')
+          && request.resource.data.title is string && request.resource.data.title.size() <= 80
+          && request.resource.data.playing is bool && request.resource.data.pos is number && request.resource.data.pos >= 0
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.seq is number
+          && request.resource.data.at == request.time;
+        allow delete: if ok();
+      }
+    }
+
+    // ---- Arena Game Multiplayer (UNO, Catur, Tebak Kata, Tebak Gambar, Underground Racing) ----
+    match /gameRooms/{roomId} {
+      allow get: if member();
+      allow list: if member() && bounded(40);
+      allow create: if ok() && roomId.matches('^[A-Z0-9]{4,10}$')
+        && request.resource.data.keys().hasOnly(['game', 'hostUid', 'hostName', 'status', 'players', 'payload', 'updatedAt'])
+        && request.resource.data.game in ['uno', 'chess', 'word', 'draw', 'race']
+        && request.resource.data.hostUid == request.auth.uid
+        && request.resource.data.hostName is string && request.resource.data.hostName.size() <= 40
+        && request.resource.data.status in ['open', 'playing', 'closed']
+        && request.resource.data.players is list && request.resource.data.players.size() >= 1 && request.resource.data.players.size() <= 8
+        && request.resource.data.payload is string && request.resource.data.payload.size() <= 60000
+        && request.resource.data.updatedAt == request.time;
+      allow update: if ok()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'players', 'payload', 'updatedAt'])
+        && request.resource.data.game == resource.data.game
+        && request.resource.data.hostUid == resource.data.hostUid
+        && request.resource.data.status in ['open', 'playing', 'closed']
+        && request.resource.data.players is list && request.resource.data.players.size() <= 8
+        && request.resource.data.payload is string && request.resource.data.payload.size() <= 60000
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if ok() && (resource.data.hostUid == request.auth.uid || f());
+    }
+
+    match /raceScores/{u} {
+      allow get: if member();
+      allow list: if member() && bounded(50);
+      allow create, update: if isSelf(u) && ok()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'car', 'timeMs', 'topSpeed', 'at'])
+        && request.resource.data.uid == u
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 32
+        && request.resource.data.car is string && request.resource.data.car.size() <= 40
+        && request.resource.data.timeMs is int && request.resource.data.timeMs >= 8000 && request.resource.data.timeMs <= 600000
+        && request.resource.data.topSpeed is int && request.resource.data.topSpeed >= 100 && request.resource.data.topSpeed <= 450
+        && request.resource.data.at == request.time;
+      allow delete: if isSelf(u) || f();
+    }
+
+    // ---- Notifikasi Donasi Live (Saweria / Broadcast Founder) ----
+    match /donations/{id} {
+      allow get: if member();
+      allow list: if member() && bounded(50);
+      allow create: if f()
+        && request.resource.data.keys().hasOnly(['donor', 'amount', 'message', 'source', 'createdAt'])
+        && request.resource.data.donor is string && request.resource.data.donor.size() >= 1 && request.resource.data.donor.size() <= 40
+        && request.resource.data.amount is int && request.resource.data.amount >= 1000 && request.resource.data.amount <= 500000000
+        && request.resource.data.message is string && request.resource.data.message.size() <= 200
+        && request.resource.data.source in ['saweria', 'test']
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if f();
+    }
+
+    // Default deny untuk semua dokumen / subkoleksi lainnya
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

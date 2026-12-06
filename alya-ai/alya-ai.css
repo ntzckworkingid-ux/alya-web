@@ -1,0 +1,53 @@
+/* Tombol bulat AI (Alya, Sasuke) di bagian Chat AI Stream + layar chat. Warna memakai token tema aplikasi (terang dan gelap). */
+.al-rail{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:none}
+.al-rail::-webkit-scrollbar{display:none}
+.al-item{flex:none;display:grid;justify-items:center;gap:2px;width:78px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.al-ring{position:relative;display:block;width:68px;height:68px;border-radius:50%;padding:2px;background:linear-gradient(135deg,var(--tag),#ff8fc7);box-shadow:0 8px 16px -10px var(--tag)}
+.al-ring img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid var(--sheet,#fff)}
+.al-dot{position:absolute;right:2px;bottom:2px;width:13px;height:13px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 2px var(--sheet,#fff)}
+.al-item strong{margin-top:6px;font:700 14px "Bricolage Grotesque",sans-serif}
+.al-item small{font-size:11.5px;opacity:.65}
+.al-item:active .al-ring{transform:scale(.94)}
+.al-item:focus-visible{outline:3px solid var(--tag);outline-offset:3px;border-radius:14px}
+
+.al-ai{display:flex;flex-direction:column;height:100%;min-height:0;gap:10px;color:var(--ink)}
+.al-head{display:flex;align-items:center;gap:12px;flex:none}
+.al-avl{width:46px;height:46px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--tag)}
+.al-who{display:grid;gap:1px;flex:1;min-width:0}
+.al-who strong{font:700 20px "Bricolage Grotesque",sans-serif;letter-spacing:-.01em}
+.al-who small{opacity:.72;font-size:12.5px}
+.al-clear{flex:none;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.al-log{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:6px 2px;overscroll-behavior:contain;scrollbar-width:thin}
+.al-row{display:flex;align-items:flex-end;gap:8px;max-width:100%}
+.al-row.me{justify-content:flex-end}
+.al-av{flex:none;width:32px;height:32px;border-radius:50%;object-fit:cover}
+.al-b{margin:0;max-width:82%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.al-row.ai .al-b{background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);border-bottom-left-radius:6px}
+.al-row.me .al-b{background:var(--tag);color:#fff;border-bottom-right-radius:6px}
+body.dark .al-row.me .al-b{color:#1d1432}
+.al-b.typing{opacity:.7;font-style:italic}
+.al-b.err{color:var(--danger);background:transparent;box-shadow:inset 0 0 0 1px var(--danger)}
+.al-form{display:flex;align-items:flex-end;gap:8px;flex:none}
+.al-in{flex:1;min-width:0;min-height:46px;max-height:120px;padding:12px 16px;border:0;border-radius:23px;resize:none;background:var(--chip);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);font:500 15px/1.4 Nunito,system-ui,sans-serif}
+.al-in:focus-visible{outline:2px solid var(--tag);outline-offset:1px}
+.al-send{flex:none;display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:var(--tag);color:#fff;cursor:pointer}
+body.dark .al-send{color:#1d1432}
+.al-send:disabled{opacity:.5;cursor:default}
+.al-send:active:not(:disabled){transform:scale(.94)}
+.al-note{flex:none;margin:0;text-align:center;font-size:11.5px;opacity:.6}
+/* Sasuke: ungu Rinnegan di cincin dan gelembung, merah Sharingan sebagai aksen. */
+.al-ring.al-sasuke{background:linear-gradient(135deg,#6d4bd1,#e0303f);box-shadow:0 8px 16px -10px #6d4bd1}
+.al-ai.al-sasuke{--tag:#7a5cf0}
+.al-ai.al-sasuke .al-avl{box-shadow:0 0 0 2px #7a5cf0,0 0 0 4px rgba(224,48,63,.45)}
+@media(prefers-reduced-motion:reduce){.al-item:active .al-ring,.al-send:active{transform:none}}
+
+/* ---------- Alya AI di chat grup (V33): anggota ber-role AI, tag @alya ---------- */
+.mn-ai{--tag:#7c5cff;color:#7c5cff;background:rgba(124,92,255,.14);cursor:default}
+.av.ai-av{cursor:default;box-shadow:0 0 0 2px #7c5cff,0 0 0 4px rgba(46,230,214,.45);background:#e9e4ff}
+.msg.ai-msg .ai-name{font-weight:700;background:linear-gradient(100deg,#7c5cff,#2ee6d6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.msg.ai-msg .bub.ai-bub{background:linear-gradient(135deg,rgba(124,92,255,.14),rgba(46,230,214,.12));border:1px solid rgba(124,92,255,.28)}
+.rb-ai{color:#fff;background:linear-gradient(100deg,#c9bcff,#8f7bff 35%,#bff8f2 60%,#4fe3d4)!important}
+.rb-ai::before{background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0) 50%,rgba(20,0,70,.2)),linear-gradient(100deg,#7c5cff,#2ee6d6)}
+.mrow.mrow-ai .un{opacity:.65;font-weight:500}
+.cm-row.ai-row{cursor:pointer}
+@media(prefers-reduced-motion:reduce){.rb-ai{animation:none}}
